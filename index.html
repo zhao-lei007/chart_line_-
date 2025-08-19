@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户规模 - BI报表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .dashboard-container {
+            background: white;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .title-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .main-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .help-icon {
+            width: 18px;
+            height: 18px;
+            background: #e0e0e0;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 0;
+            background: #f5f7fa;
+            border-radius: 4px;
+            padding: 2px;
+        }
+        
+        .tab {
+            padding: 8px 20px;
+            background: transparent;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background: #1890ff;
+            color: white;
+        }
+        
+        .tab:hover:not(.active) {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .granularity-dropdown {
+            position: relative;
+        }
+        
+        .granularity-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            color: #262626;
+            height: 32px;
+            min-width: 80px;
+        }
+        
+        .granularity-trigger:hover {
+            border-color: #40a9ff;
+        }
+        
+        .granularity-trigger.active {
+            border-color: #1890ff;
+        }
+        
+        .granularity-menu {
+            position: absolute;
+            top: 36px;
+            right: 0;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            z-index: 1001;
+            display: none;
+            min-width: 100px;
+        }
+        
+        .granularity-menu.show {
+            display: block;
+        }
+        
+        .granularity-option {
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #262626;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            transition: background 0.3s ease;
+        }
+        
+        .granularity-option:hover {
+            background: #f5f5f5;
+        }
+        
+        .granularity-option.active {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .time-option {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 14px;
+            color: #262626;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        .time-option:hover {
+            border-color: #40a9ff;
+            color: #1890ff;
+        }
+        
+        .time-option.selected {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+        
+        .control-btn {
+            background: white;
+            border: 1px solid #d9d9d9;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: #595959;
+            transition: all 0.3s ease;
+            height: 32px;
+        }
+        
+        .control-btn:hover {
+            border-color: #40a9ff;
+            color: #1890ff;
+        }
+        
+        .date-picker-wrapper {
+            position: relative;
+        }
+        
+        .date-picker-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            color: #262626;
+            height: 32px;
+            min-width: 280px;
+        }
+        
+        .date-picker-trigger:hover {
+            border-color: #40a9ff;
+        }
+        
+        .date-picker-trigger.active {
+            border-color: #1890ff;
+        }
+        
+        .date-picker-dropdown {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            width: 800px;
+        }
+        
+        .date-picker-dropdown.show {
+            display: block;
+        }
+        
+        .date-picker-content {
+            padding: 16px;
+        }
+        
+        .date-quick-select {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 120px;
+            padding: 16px;
+            border-right: 1px solid #f0f0f0;
+        }
+        
+        .quick-option {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #595959;
+            text-align: left;
+            border: none;
+            background: none;
+            white-space: nowrap;
+        }
+        
+        .quick-option:hover {
+            background: #f5f5f5;
+        }
+        
+        .quick-option.active {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .date-main-content {
+            display: flex;
+            gap: 0;
+            height: 400px;
+        }
+        
+        .year-selector-container {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .dual-year-container {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+        }
+        
+        .year-selector {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .year-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1890ff;
+            color: white;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+        
+        .year-nav {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px 8px;
+            border-radius: 2px;
+            position: absolute;
+        }
+        
+        .year-nav:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .year-nav.prev {
+            left: 12px;
+        }
+        
+        .year-nav.next {
+            right: 12px;
+        }
+        
+        .year-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            flex: 1;
+        }
+        
+        .month-option {
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #262626;
+            background: #f5f5f5;
+            border: 1px solid #e8e8e8;
+            transition: all 0.3s ease;
+        }
+        
+        .month-option:hover {
+            background: #e6f7ff;
+            border-color: #91d5ff;
+        }
+        
+        .month-option.selected {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+        
+        .month-option.in-range {
+            background: #e6f7ff;
+            border-color: #91d5ff;
+        }
+        
+        .quarter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            flex: 1;
+        }
+        
+        .quarter-option {
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #262626;
+            background: #f5f5f5;
+            border: 1px solid #e8e8e8;
+            transition: all 0.3s ease;
+        }
+        
+        .quarter-option:hover {
+            background: #e6f7ff;
+            border-color: #91d5ff;
+        }
+        
+        .quarter-option.selected {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+        
+        .quarter-option.in-range {
+            background: #e6f7ff;
+            border-color: #91d5ff;
+        }
+        
+        .calendar-section {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            padding-left: 16px;
+        }
+        
+        .calendar-month {
+            flex: 1;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            margin-bottom: 12px;
+            background: #1890ff;
+            color: white;
+            padding: 12px;
+            border-radius: 4px 4px 0 0;
+        }
+        
+        .calendar-title {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .nav-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 16px;
+        }
+        
+        .nav-btn:hover {
+            opacity: 0.8;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0;
+        }
+        
+        .weekday {
+            text-align: center;
+            padding: 8px 0;
+            font-size: 13px;
+            color: #595959;
+            font-weight: 500;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .weekday.weekend {
+            color: #ff4d4f;
+        }
+        
+        .calendar-day {
+            text-align: center;
+            padding: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #262626;
+            border: 1px solid transparent;
+            position: relative;
+        }
+        
+        .calendar-day:hover {
+            background: #f5f5f5;
+        }
+        
+        .calendar-day.other-month {
+            color: #bfbfbf;
+        }
+        
+        .calendar-day.selected {
+            background: #1890ff;
+            color: white;
+        }
+        
+        .calendar-day.in-range {
+            background: #e6f7ff;
+        }
+        
+        .calendar-day.start-date {
+            background: #1890ff;
+            color: white;
+            border-radius: 4px 0 0 4px;
+        }
+        
+        .calendar-day.end-date {
+            background: #1890ff;
+            color: white;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .calendar-day.single-date {
+            border-radius: 4px;
+        }
+        
+        .date-picker-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            padding: 16px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .footer-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-cancel {
+            background: #ff4d4f;
+            color: white;
+        }
+        
+        .btn-cancel:hover {
+            background: #ff7875;
+        }
+        
+        .btn-confirm {
+            background: #52c41a;
+            color: white;
+        }
+        
+        .btn-confirm:hover {
+            background: #73d13d;
+        }
+        
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            color: #595959;
+        }
+        
+        .icon-btn:hover {
+            border-color: #40a9ff;
+            color: #1890ff;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            margin-top: 20px;
+        }
+        
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .legend-line {
+            width: 20px;
+            height: 3px;
+            border-radius: 2px;
+        }
+        
+        .legend-line.blue {
+            background: #1890ff;
+        }
+        
+        .legend-line.orange {
+            background: #faad14;
+        }
+        
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: transparent;
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.show {
+            display: block;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="overlay" id="overlay"></div>
+        
+        <div class="header">
+            <div class="title-section">
+                <h1 class="main-title">
+                    用户规模
+                    <span class="help-icon">?</span>
+                </h1>
+            </div>
+        </div>
+        
+        <div class="header">
+            <div class="tabs">
+                <button class="tab active">活跃用户</button>
+                <button class="tab">ACU&PCU</button>
+                <button class="tab">累计用户</button>
+                <button class="tab">新老用户</button>
+            </div>
+            
+            <div class="controls">
+                <button class="control-btn">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h1A1.5 1.5 0 0 1 7 5.5v1A1.5 1.5 0 0 1 5.5 8h-1A1.5 1.5 0 0 1 3 6.5v-1zM4.5 5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1z"/>
+                        <path d="M7 10.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5zm2-5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5zm2 5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5z"/>
+                    </svg>
+                    <span>筛选</span>
+                </button>
+                
+                <div class="granularity-dropdown">
+                    <div class="granularity-trigger" id="granularityTrigger">
+                        <span id="selectedGranularity">月</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="granularity-menu" id="granularityMenu">
+                        <button class="granularity-option active" data-value="month">月</button>
+                        <button class="granularity-option" data-value="quarter">季</button>
+                    </div>
+                </div>
+                
+                <div class="date-picker-wrapper">
+                    <div class="date-picker-trigger" id="datePicker">
+                        <span id="dateRangeDisplay">2024年9月 ~ 2025年8月</span>
+                        <span style="margin-left: auto;">▼</span>
+                    </div>
+                    
+                    <div class="date-picker-dropdown" id="datePickerDropdown">
+                        <div class="date-picker-content">
+                            <div class="date-main-content">
+                                <div class="date-quick-select">
+                                    <button class="quick-option">昨天</button>
+                                    <button class="quick-option">近7日</button>
+                                    <button class="quick-option active">近30日</button>
+                                    <button class="quick-option">近90日</button>
+                                    <button class="quick-option">上周</button>
+                                    <button class="quick-option">上月</button>
+                                    <button class="quick-option">本月</button>
+                                    <button class="quick-option">上市首日</button>
+                                </div>
+                                
+                                <div class="calendar-section">
+                                    <div class="calendar-month">
+                                        <div class="calendar-header">
+                                            <div class="calendar-nav">
+                                                <button class="nav-btn">≪</button>
+                                                <button class="nav-btn">＜</button>
+                                            </div>
+                                            <div class="calendar-title">2025年07月</div>
+                                            <div class="calendar-nav">
+                                                <button class="nav-btn">＞</button>
+                                                <button class="nav-btn">≫</button>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-grid">
+                                            <div class="weekday">日</div>
+                                            <div class="weekday">一</div>
+                                            <div class="weekday">二</div>
+                                            <div class="weekday">三</div>
+                                            <div class="weekday">四</div>
+                                            <div class="weekday">五</div>
+                                            <div class="weekday weekend">六</div>
+                                            
+                                            <div class="calendar-day other-month">29</div>
+                                            <div class="calendar-day other-month">30</div>
+                                            <div class="calendar-day">1</div>
+                                            <div class="calendar-day">2</div>
+                                            <div class="calendar-day">3</div>
+                                            <div class="calendar-day">4</div>
+                                            <div class="calendar-day">5</div>
+                                            
+                                            <div class="calendar-day">6</div>
+                                            <div class="calendar-day">7</div>
+                                            <div class="calendar-day">8</div>
+                                            <div class="calendar-day">9</div>
+                                            <div class="calendar-day">10</div>
+                                            <div class="calendar-day">11</div>
+                                            <div class="calendar-day">12</div>
+                                            
+                                            <div class="calendar-day">13</div>
+                                            <div class="calendar-day">14</div>
+                                            <div class="calendar-day">15</div>
+                                            <div class="calendar-day">16</div>
+                                            <div class="calendar-day">17</div>
+                                            <div class="calendar-day">18</div>
+                                            <div class="calendar-day selected start-date">19</div>
+                                            
+                                            <div class="calendar-day in-range">20</div>
+                                            <div class="calendar-day in-range">21</div>
+                                            <div class="calendar-day in-range">22</div>
+                                            <div class="calendar-day in-range">23</div>
+                                            <div class="calendar-day in-range">24</div>
+                                            <div class="calendar-day in-range">25</div>
+                                            <div class="calendar-day in-range">26</div>
+                                            
+                                            <div class="calendar-day in-range">27</div>
+                                            <div class="calendar-day in-range">28</div>
+                                            <div class="calendar-day in-range">29</div>
+                                            <div class="calendar-day in-range">30</div>
+                                            <div class="calendar-day in-range">31</div>
+                                            <div class="calendar-day other-month in-range">1</div>
+                                            <div class="calendar-day other-month in-range">2</div>
+                                            
+                                            <div class="calendar-day other-month in-range">3</div>
+                                            <div class="calendar-day other-month in-range">4</div>
+                                            <div class="calendar-day other-month in-range">5</div>
+                                            <div class="calendar-day other-month in-range">6</div>
+                                            <div class="calendar-day other-month in-range">7</div>
+                                            <div class="calendar-day other-month in-range">8</div>
+                                            <div class="calendar-day other-month in-range">9</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="calendar-month">
+                                        <div class="calendar-header">
+                                            <div class="calendar-nav">
+                                                <button class="nav-btn">≪</button>
+                                                <button class="nav-btn">＜</button>
+                                            </div>
+                                            <div class="calendar-title">2025年08月</div>
+                                            <div class="calendar-nav">
+                                                <button class="nav-btn">＞</button>
+                                                <button class="nav-btn">≫</button>
+                                            </div>
+                                        </div>
+                                        <div class="calendar-grid">
+                                            <div class="weekday">日</div>
+                                            <div class="weekday">一</div>
+                                            <div class="weekday">二</div>
+                                            <div class="weekday">三</div>
+                                            <div class="weekday">四</div>
+                                            <div class="weekday">五</div>
+                                            <div class="weekday weekend">六</div>
+                                            
+                                            <div class="calendar-day other-month in-range">27</div>
+                                            <div class="calendar-day other-month in-range">28</div>
+                                            <div class="calendar-day other-month in-range">29</div>
+                                            <div class="calendar-day other-month in-range">30</div>
+                                            <div class="calendar-day other-month in-range">31</div>
+                                            <div class="calendar-day in-range">1</div>
+                                            <div class="calendar-day in-range">2</div>
+                                            
+                                            <div class="calendar-day in-range">3</div>
+                                            <div class="calendar-day in-range">4</div>
+                                            <div class="calendar-day in-range">5</div>
+                                            <div class="calendar-day in-range">6</div>
+                                            <div class="calendar-day in-range">7</div>
+                                            <div class="calendar-day in-range">8</div>
+                                            <div class="calendar-day in-range">9</div>
+                                            
+                                            <div class="calendar-day in-range">10</div>
+                                            <div class="calendar-day in-range">11</div>
+                                            <div class="calendar-day in-range">12</div>
+                                            <div class="calendar-day in-range">13</div>
+                                            <div class="calendar-day in-range">14</div>
+                                            <div class="calendar-day in-range">15</div>
+                                            <div class="calendar-day in-range">16</div>
+                                            
+                                            <div class="calendar-day in-range">17</div>
+                                            <div class="calendar-day selected end-date">18</div>
+                                            <div class="calendar-day">19</div>
+                                            <div class="calendar-day">20</div>
+                                            <div class="calendar-day">21</div>
+                                            <div class="calendar-day">22</div>
+                                            <div class="calendar-day">23</div>
+                                            
+                                            <div class="calendar-day">24</div>
+                                            <div class="calendar-day">25</div>
+                                            <div class="calendar-day">26</div>
+                                            <div class="calendar-day">27</div>
+                                            <div class="calendar-day">28</div>
+                                            <div class="calendar-day">29</div>
+                                            <div class="calendar-day">30</div>
+                                            
+                                            <div class="calendar-day">31</div>
+                                            <div class="calendar-day other-month">1</div>
+                                            <div class="calendar-day other-month">2</div>
+                                            <div class="calendar-day other-month">3</div>
+                                            <div class="calendar-day other-month">4</div>
+                                            <div class="calendar-day other-month">5</div>
+                                            <div class="calendar-day other-month">6</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="date-picker-footer">
+                            <button class="footer-btn btn-cancel" id="cancelBtn">×</button>
+                            <button class="footer-btn btn-confirm" id="confirmBtn">✓</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="icon-btn" title="切换表格">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <rect x="2" y="2" width="5" height="5" stroke="currentColor" fill="none"/>
+                        <rect x="9" y="2" width="5" height="5" stroke="currentColor" fill="none"/>
+                        <rect x="2" y="9" width="5" height="5" stroke="currentColor" fill="none"/>
+                        <rect x="9" y="9" width="5" height="5" stroke="currentColor" fill="none"/>
+                    </svg>
+                </button>
+                
+                <button class="icon-btn" title="复制">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M4 2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h1zm1 0v6a1 1 0 0 0 1 1h5V2H6a1 1 0 0 0-1 1zm7 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1h1a2 2 0 0 0 2-2V3z"/>
+                    </svg>
+                </button>
+                
+                <button class="icon-btn" title="下载">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 1a.5.5 0 0 1 .5.5v8.793l2.146-2.147a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 1 1 .708-.708L7.5 10.293V1.5A.5.5 0 0 1 8 1z"/>
+                        <path d="M2 14.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5z"/>
+                    </svg>
+                </button>
+                
+                <button class="icon-btn" title="收藏">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 12l-3.5 2 1-4L2 7l4-.5L8 3l2 3.5L14 7l-3.5 3 1 4z" stroke="currentColor" fill="none"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="userChart"></canvas>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-line blue"></span>
+                <span>登录账号数</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-line orange"></span>
+                <span>登录设备数</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Granularity functionality
+        const granularityTrigger = document.getElementById('granularityTrigger');
+        const granularityMenu = document.getElementById('granularityMenu');
+        const selectedGranularitySpan = document.getElementById('selectedGranularity');
+        const dateRangeDisplay = document.getElementById('dateRangeDisplay');
+        let currentGranularity = 'month';
+        
+        // Date Picker functionality
+        const datePicker = document.getElementById('datePicker');
+        const datePickerDropdown = document.getElementById('datePickerDropdown');
+        const overlay = document.getElementById('overlay');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const confirmBtn = document.getElementById('confirmBtn');
+        
+        let startDate = new Date('2024-09-01');
+        let endDate = new Date('2025-08-31');
+        let tempStartDate = null;
+        let tempEndDate = null;
+        
+        // Granularity dropdown functionality
+        granularityTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isOpen = granularityMenu.classList.contains('show');
+            if (isOpen) {
+                closeGranularityMenu();
+            } else {
+                openGranularityMenu();
+            }
+        });
+        
+        function openGranularityMenu() {
+            granularityMenu.classList.add('show');
+            granularityTrigger.classList.add('active');
+        }
+        
+        function closeGranularityMenu() {
+            granularityMenu.classList.remove('show');
+            granularityTrigger.classList.remove('active');
+        }
+        
+        // Handle granularity option selection
+        const granularityOptions = document.querySelectorAll('.granularity-option');
+        granularityOptions.forEach(option => {
+            option.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                // Update active state
+                granularityOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Update current granularity
+                currentGranularity = this.dataset.value;
+                selectedGranularitySpan.textContent = this.textContent;
+                
+                // Update date display based on new granularity
+                updateDateRangeForGranularity();
+                updateDateDisplay();
+                updateChartData();
+                
+                closeGranularityMenu();
+            });
+        });
+        
+        function updateDateRangeForGranularity() {
+            const today = new Date('2025-08-19');
+            
+            switch(currentGranularity) {
+                case 'month':
+                    // Last complete month
+                    endDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                    startDate = new Date(today.getFullYear(), today.getMonth() - 12, 1);
+                    break;
+                case 'quarter':
+                    // Last complete quarter
+                    const currentQuarter = Math.floor(today.getMonth() / 3);
+                    endDate = new Date(today.getFullYear(), currentQuarter * 3 - 1, 31);
+                    startDate = new Date(today.getFullYear() - 1, 0, 1);
+                    break;
+            }
+        }
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!granularityTrigger.contains(e.target) && !granularityMenu.contains(e.target)) {
+                closeGranularityMenu();
+            }
+        });
+        
+        datePicker.addEventListener('click', function() {
+            const isOpen = datePickerDropdown.classList.contains('show');
+            if (isOpen) {
+                closeDatePicker();
+            } else {
+                openDatePicker();
+            }
+        });
+        
+        function openDatePicker() {
+            updateDatePickerContent();
+            datePickerDropdown.classList.add('show');
+            overlay.classList.add('show');
+            datePicker.classList.add('active');
+            tempStartDate = new Date(startDate);
+            tempEndDate = new Date(endDate);
+        }
+        
+        function updateDatePickerContent() {
+            const datePickerContent = document.querySelector('.date-picker-content');
+            
+            switch(currentGranularity) {
+                case 'month':
+                    // Show month selector with dual year layout
+                    datePickerContent.innerHTML = `
+                        <div class="date-main-content">
+                            <div class="date-quick-select">
+                                <button class="quick-option active">近12月</button>
+                                <button class="quick-option">近24月</button>
+                                <button class="quick-option">近36月</button>
+                            </div>
+                            <div class="year-selector-container">
+                                <div class="dual-year-container">
+                                    <div class="year-selector">
+                                        <div class="year-header">
+                                            <button class="year-nav prev" data-year="start">‹</button>
+                                            <div class="year-title" id="startYearTitle">2024年</div>
+                                            <button class="year-nav next" data-year="start">›</button>
+                                        </div>
+                                        <div class="month-grid" id="startMonthGrid">
+                                            ${generateMonthGrid(2024, 'start')}
+                                        </div>
+                                    </div>
+                                    <div class="year-selector">
+                                        <div class="year-header">
+                                            <button class="year-nav prev" data-year="end">‹</button>
+                                            <div class="year-title" id="endYearTitle">2025年</div>
+                                            <button class="year-nav next" data-year="end">›</button>
+                                        </div>
+                                        <div class="month-grid" id="endMonthGrid">
+                                            ${generateMonthGrid(2025, 'end')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'quarter':
+                    // Show quarter selector with dual year layout
+                    datePickerContent.innerHTML = `
+                        <div class="date-main-content">
+                            <div class="date-quick-select">
+                                <button class="quick-option active">近4季度</button>
+                                <button class="quick-option">近8季度</button>
+                                <button class="quick-option">近12季度</button>
+                            </div>
+                            <div class="year-selector-container">
+                                <div class="dual-year-container">
+                                    <div class="year-selector">
+                                        <div class="year-header">
+                                            <button class="year-nav prev" data-year="start">‹</button>
+                                            <div class="year-title" id="startYearTitleQ">2023年</div>
+                                            <button class="year-nav next" data-year="start">›</button>
+                                        </div>
+                                        <div class="quarter-grid" id="startQuarterGrid">
+                                            ${generateQuarterGrid(2023, 'start')}
+                                        </div>
+                                    </div>
+                                    <div class="year-selector">
+                                        <div class="year-header">
+                                            <button class="year-nav prev" data-year="end">‹</button>
+                                            <div class="year-title" id="endYearTitleQ">2025年</div>
+                                            <button class="year-nav next" data-year="end">›</button>
+                                        </div>
+                                        <div class="quarter-grid" id="endQuarterGrid">
+                                            ${generateQuarterGrid(2025, 'end')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            // Re-attach event listeners for quick options
+            attachQuickOptionListeners();
+        }
+        
+        
+        function generateMonthGrid(year, position) {
+            let html = '';
+            const months = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+            const currentStartYear = parseInt(startDate.getFullYear());
+            const currentStartMonth = startDate.getMonth() + 1;
+            const currentEndYear = parseInt(endDate.getFullYear());
+            const currentEndMonth = endDate.getMonth() + 1;
+            
+            months.forEach((month, index) => {
+                const monthNum = index + 1;
+                let className = 'month-option';
+                
+                // Check if this month should be selected or in range
+                if (position === 'start') {
+                    if (year === currentStartYear && monthNum === currentStartMonth) {
+                        className += ' selected';
+                    } else if ((year === currentStartYear && monthNum >= currentStartMonth) || 
+                               (year > currentStartYear && year < currentEndYear) ||
+                               (year === currentEndYear && monthNum <= currentEndMonth)) {
+                        className += ' in-range';
+                    }
+                } else if (position === 'end') {
+                    if (year === currentEndYear && monthNum === currentEndMonth) {
+                        className += ' selected';
+                    } else if ((year === currentStartYear && monthNum >= currentStartMonth) || 
+                               (year > currentStartYear && year < currentEndYear) ||
+                               (year === currentEndYear && monthNum <= currentEndMonth)) {
+                        className += ' in-range';
+                    }
+                }
+                
+                html += `<div class="${className}" data-year="${year}" data-month="${monthNum}">${month}</div>`;
+            });
+            
+            return html;
+        }
+        
+        function generateQuarterGrid(year, position) {
+            let html = '';
+            const quarters = ['第一季度', '第二季度', '第三季度', '第四季度'];
+            const currentStartYear = parseInt(startDate.getFullYear());
+            const currentStartQuarter = Math.floor(startDate.getMonth() / 3) + 1;
+            const currentEndYear = parseInt(endDate.getFullYear());
+            const currentEndQuarter = Math.floor(endDate.getMonth() / 3) + 1;
+            
+            quarters.forEach((quarter, index) => {
+                const quarterNum = index + 1;
+                let className = 'quarter-option';
+                
+                // Check if this quarter should be selected or in range
+                if (position === 'start') {
+                    if (year === currentStartYear && quarterNum === currentStartQuarter) {
+                        className += ' selected';
+                    } else if ((year === currentStartYear && quarterNum >= currentStartQuarter) || 
+                               (year > currentStartYear && year < currentEndYear) ||
+                               (year === currentEndYear && quarterNum <= currentEndQuarter)) {
+                        className += ' in-range';
+                    }
+                } else if (position === 'end') {
+                    if (year === currentEndYear && quarterNum === currentEndQuarter) {
+                        className += ' selected';
+                    } else if ((year === currentStartYear && quarterNum >= currentStartQuarter) || 
+                               (year > currentStartYear && year < currentEndYear) ||
+                               (year === currentEndYear && quarterNum <= currentEndQuarter)) {
+                        className += ' in-range';
+                    }
+                }
+                
+                html += `<div class="${className}" data-year="${year}" data-quarter="${quarterNum}">${quarter}</div>`;
+            });
+            
+            return html;
+        }
+        
+        function closeDatePicker() {
+            datePickerDropdown.classList.remove('show');
+            overlay.classList.remove('show');
+            datePicker.classList.remove('active');
+        }
+        
+        overlay.addEventListener('click', closeDatePicker);
+        
+        cancelBtn.addEventListener('click', function() {
+            closeDatePicker();
+        });
+        
+        confirmBtn.addEventListener('click', function() {
+            startDate = new Date(tempStartDate);
+            endDate = new Date(tempEndDate);
+            updateDateDisplay();
+            closeDatePicker();
+        });
+        
+        function updateDateDisplay() {
+            const startStr = formatDate(startDate, currentGranularity);
+            const endStr = formatDate(endDate, currentGranularity);
+            dateRangeDisplay.textContent = `${startStr} ~ ${endStr}`;
+        }
+        
+        function formatDate(date, granularity) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            
+            switch(granularity) {
+                case 'month':
+                    return `${year}年${month}月`;
+                case 'quarter':
+                    const quarter = Math.floor((month - 1) / 3) + 1;
+                    return `${year}年Q${quarter}`;
+                default:
+                    return `${year}年${month}月`;
+            }
+        }
+        
+        
+        function attachQuickOptionListeners() {
+            const quickOptions = document.querySelectorAll('.quick-option');
+            quickOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    quickOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const today = new Date('2025-08-19');
+                    const text = this.textContent;
+                    
+                    handleQuickOptionSelection(text, today);
+                    updateDatePickerDisplay();
+                });
+            });
+            
+            // Attach listeners for month option selection
+            const monthOptions = document.querySelectorAll('.month-option');
+            monthOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const year = parseInt(this.dataset.year);
+                    const month = parseInt(this.dataset.month);
+                    handleMonthSelection(year, month);
+                    updateDatePickerDisplay();
+                });
+            });
+            
+            // Attach listeners for quarter option selection
+            const quarterOptions = document.querySelectorAll('.quarter-option');
+            quarterOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const year = parseInt(this.dataset.year);
+                    const quarter = parseInt(this.dataset.quarter);
+                    handleQuarterSelection(year, quarter);
+                    updateDatePickerDisplay();
+                });
+            });
+            
+            // Attach listeners for year navigation
+            const yearNavButtons = document.querySelectorAll('.year-nav');
+            yearNavButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const yearType = this.dataset.year; // 'start' or 'end'
+                    const direction = this.classList.contains('prev') ? -1 : 1;
+                    handleYearNavigation(yearType, direction);
+                });
+            });
+            
+            // Attach listeners for time option selection (quarter/year)
+            const timeOptions = document.querySelectorAll('.time-option');
+            timeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    timeOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    
+                    // Handle time option selection based on current granularity
+                    const value = this.dataset.value;
+                    handleTimeOptionSelection(value);
+                });
+            });
+        }
+        
+        let startYearDisplay = 2024;
+        let endYearDisplay = 2025;
+        let selectedStartMonth = null;
+        let selectedEndMonth = null;
+        
+        // Quarter selection variables
+        let startYearDisplayQ = 2023;
+        let endYearDisplayQ = 2025;
+        let selectedStartQuarter = null;
+        let selectedEndQuarter = null;
+        
+        function handleMonthSelection(year, month) {
+            if (!selectedStartMonth) {
+                // First selection - set start date
+                selectedStartMonth = { year, month };
+                tempStartDate = new Date(year, month - 1, 1);
+            } else if (!selectedEndMonth) {
+                // Second selection - set end date
+                const startTime = new Date(selectedStartMonth.year, selectedStartMonth.month - 1).getTime();
+                const currentTime = new Date(year, month - 1).getTime();
+                
+                if (currentTime >= startTime) {
+                    selectedEndMonth = { year, month };
+                    tempEndDate = new Date(year, month, 0); // Last day of the month
+                } else {
+                    // If selected month is before start, swap them
+                    selectedEndMonth = selectedStartMonth;
+                    selectedStartMonth = { year, month };
+                    tempStartDate = new Date(year, month - 1, 1);
+                    tempEndDate = new Date(selectedEndMonth.year, selectedEndMonth.month, 0);
+                }
+            } else {
+                // Reset selection and start over
+                selectedStartMonth = { year, month };
+                selectedEndMonth = null;
+                tempStartDate = new Date(year, month - 1, 1);
+                tempEndDate = null;
+            }
+        }
+        
+        function handleQuarterSelection(year, quarter) {
+            if (!selectedStartQuarter) {
+                // First selection - set start quarter
+                selectedStartQuarter = { year, quarter };
+                const startMonth = (quarter - 1) * 3;
+                tempStartDate = new Date(year, startMonth, 1);
+            } else if (!selectedEndQuarter) {
+                // Second selection - set end quarter
+                const startTime = new Date(selectedStartQuarter.year, (selectedStartQuarter.quarter - 1) * 3).getTime();
+                const currentTime = new Date(year, (quarter - 1) * 3).getTime();
+                
+                if (currentTime >= startTime) {
+                    selectedEndQuarter = { year, quarter };
+                    const endMonth = quarter * 3 - 1;
+                    tempEndDate = new Date(year, endMonth + 1, 0); // Last day of the quarter
+                } else {
+                    // If selected quarter is before start, swap them
+                    selectedEndQuarter = selectedStartQuarter;
+                    selectedStartQuarter = { year, quarter };
+                    const startMonth = (quarter - 1) * 3;
+                    tempStartDate = new Date(year, startMonth, 1);
+                    const endMonth = selectedEndQuarter.quarter * 3 - 1;
+                    tempEndDate = new Date(selectedEndQuarter.year, endMonth + 1, 0);
+                }
+            } else {
+                // Reset selection and start over
+                selectedStartQuarter = { year, quarter };
+                selectedEndQuarter = null;
+                const startMonth = (quarter - 1) * 3;
+                tempStartDate = new Date(year, startMonth, 1);
+                tempEndDate = null;
+            }
+        }
+        
+        function handleYearNavigation(yearType, direction) {
+            if (currentGranularity === 'month') {
+                if (yearType === 'start') {
+                    startYearDisplay += direction;
+                    document.getElementById('startYearTitle').textContent = startYearDisplay + '年';
+                    document.getElementById('startMonthGrid').innerHTML = generateMonthGrid(startYearDisplay, 'start');
+                } else {
+                    endYearDisplay += direction;
+                    document.getElementById('endYearTitle').textContent = endYearDisplay + '年';
+                    document.getElementById('endMonthGrid').innerHTML = generateMonthGrid(endYearDisplay, 'end');
+                }
+                attachMonthListeners();
+            } else if (currentGranularity === 'quarter') {
+                if (yearType === 'start') {
+                    startYearDisplayQ += direction;
+                    document.getElementById('startYearTitleQ').textContent = startYearDisplayQ + '年';
+                    document.getElementById('startQuarterGrid').innerHTML = generateQuarterGrid(startYearDisplayQ, 'start');
+                } else {
+                    endYearDisplayQ += direction;
+                    document.getElementById('endYearTitleQ').textContent = endYearDisplayQ + '年';
+                    document.getElementById('endQuarterGrid').innerHTML = generateQuarterGrid(endYearDisplayQ, 'end');
+                }
+                attachQuarterListeners();
+            }
+        }
+        
+        function attachMonthListeners() {
+            const monthOptions = document.querySelectorAll('.month-option');
+            monthOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const year = parseInt(this.dataset.year);
+                    const month = parseInt(this.dataset.month);
+                    handleMonthSelection(year, month);
+                    updateDatePickerDisplay();
+                });
+            });
+        }
+        
+        function attachQuarterListeners() {
+            const quarterOptions = document.querySelectorAll('.quarter-option');
+            quarterOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const year = parseInt(this.dataset.year);
+                    const quarter = parseInt(this.dataset.quarter);
+                    handleQuarterSelection(year, quarter);
+                    updateDatePickerDisplay();
+                });
+            });
+        }
+        
+        function updateDatePickerDisplay() {
+            // Regenerate the grids with updated selections
+            if (currentGranularity === 'month') {
+                document.getElementById('startMonthGrid').innerHTML = generateMonthGrid(startYearDisplay, 'start');
+                document.getElementById('endMonthGrid').innerHTML = generateMonthGrid(endYearDisplay, 'end');
+                attachMonthListeners();
+            } else if (currentGranularity === 'quarter') {
+                document.getElementById('startQuarterGrid').innerHTML = generateQuarterGrid(startYearDisplayQ, 'start');
+                document.getElementById('endQuarterGrid').innerHTML = generateQuarterGrid(endYearDisplayQ, 'end');
+                attachQuarterListeners();
+            }
+        }
+        
+        function handleQuickOptionSelection(text, today) {
+            switch(text) {
+                case '近12月':
+                    tempEndDate = new Date(today.getFullYear(), today.getMonth(), 0); // Last day of current month
+                    tempStartDate = new Date(today.getFullYear() - 1, today.getMonth(), 1); // First day of same month last year
+                    break;
+                case '近24月':
+                    tempEndDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                    tempStartDate = new Date(today.getFullYear() - 2, today.getMonth(), 1);
+                    break;
+                case '近36月':
+                    tempEndDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                    tempStartDate = new Date(today.getFullYear() - 3, today.getMonth(), 1);
+                    break;
+                case '近4季度':
+                    const currentQuarter = Math.floor(today.getMonth() / 3);
+                    tempEndDate = new Date(today.getFullYear(), currentQuarter * 3, 0); // End of current quarter
+                    tempStartDate = new Date(today.getFullYear() - 1, currentQuarter * 3, 1); // Start of same quarter last year
+                    break;
+                case '近8季度':
+                    const currentQuarter2 = Math.floor(today.getMonth() / 3);
+                    tempEndDate = new Date(today.getFullYear(), currentQuarter2 * 3, 0);
+                    tempStartDate = new Date(today.getFullYear() - 2, currentQuarter2 * 3, 1);
+                    break;
+                case '近12季度':
+                    const currentQuarter3 = Math.floor(today.getMonth() / 3);
+                    tempEndDate = new Date(today.getFullYear(), currentQuarter3 * 3, 0);
+                    tempStartDate = new Date(today.getFullYear() - 3, currentQuarter3 * 3, 1);
+                    break;
+                case '上月':
+                case '近3月':
+                case '近6月':
+                    handleMonthQuickOption(text, today);
+                    break;
+                case '本季度':
+                case '上季度':
+                    handleQuarterQuickOption(text, today);
+                    break;
+            }
+            
+            // Reset selection state
+            selectedStartMonth = null;
+            selectedEndMonth = null;
+            selectedStartQuarter = null;
+            selectedEndQuarter = null;
+        }
+        
+        
+        function handleMonthQuickOption(text, today) {
+            switch(text) {
+                case '上月':
+                    tempStartDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+                    tempEndDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                    break;
+                case '近3月':
+                    tempEndDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                    tempStartDate = new Date(today.getFullYear(), today.getMonth() - 3, 1);
+                    break;
+                case '近6月':
+                    tempEndDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                    tempStartDate = new Date(today.getFullYear(), today.getMonth() - 6, 1);
+                    break;
+                case '近12月':
+                    tempEndDate = new Date(today.getFullYear(), today.getMonth(), 0);
+                    tempStartDate = new Date(today.getFullYear() - 1, today.getMonth(), 1);
+                    break;
+            }
+        }
+        
+        function handleQuarterQuickOption(text, today) {
+            const currentQuarter = Math.floor(today.getMonth() / 3);
+            
+            switch(text) {
+                case '本季度':
+                    tempStartDate = new Date(today.getFullYear(), currentQuarter * 3, 1);
+                    tempEndDate = new Date(today.getFullYear(), (currentQuarter + 1) * 3, 0);
+                    break;
+                case '上季度':
+                    tempStartDate = new Date(today.getFullYear(), (currentQuarter - 1) * 3, 1);
+                    tempEndDate = new Date(today.getFullYear(), currentQuarter * 3, 0);
+                    break;
+                case '近4季度':
+                    tempEndDate = new Date(today.getFullYear(), currentQuarter * 3, 0);
+                    tempStartDate = new Date(today.getFullYear() - 1, currentQuarter * 3, 1);
+                    break;
+            }
+        }
+        
+        
+        function handleTimeOptionSelection(value) {
+            // Handle specific time period selection
+            console.log('Time option selected:', value);
+            // This would update tempStartDate and tempEndDate based on the selected value
+        }
+        
+        // Initialize quick option listeners for default content
+        attachQuickOptionListeners();
+        
+        function updateCalendarDisplay() {
+            // This would update the calendar display based on selected dates
+            // For brevity, this is simplified
+        }
+        
+        // Calendar day click handling
+        const calendarDays = document.querySelectorAll('.calendar-day:not(.other-month)');
+        calendarDays.forEach(day => {
+            day.addEventListener('click', function() {
+                // Handle date selection logic
+                console.log('Date clicked:', this.textContent);
+            });
+        });
+        
+        // Chart initialization
+        const ctx = document.getElementById('userChart').getContext('2d');
+        let chart = null;
+        
+        // Generate chart data based on granularity
+        function generateChartData(granularity) {
+            const labels = [];
+            let accountData = [];
+            let deviceData = [];
+            
+            switch(granularity) {
+                case 'month':
+                    // Generate monthly data
+                    const months = ['2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02', 
+                                  '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08'];
+                    labels.push(...months);
+                    accountData = [22.0, 22.5, 23.0, 23.5, 24.0, 24.2, 24.5, 24.8, 25.0, 25.3, 25.5, 25.8];
+                    deviceData = [21.8, 22.3, 22.8, 23.3, 23.8, 24.0, 24.3, 24.6, 24.8, 25.1, 25.3, 25.6];
+                    break;
+                    
+                case 'quarter':
+                    // Generate quarterly data
+                    labels.push('2024Q1', '2024Q2', '2024Q3', '2024Q4', '2025Q1', '2025Q2');
+                    accountData = [22.5, 23.5, 24.0, 24.5, 25.0, 25.5];
+                    deviceData = [22.3, 23.3, 23.8, 24.3, 24.8, 25.3];
+                    break;
+                    
+            }
+            
+            return { labels, accountData, deviceData };
+        }
+        
+        function updateChartData() {
+            const { labels, accountData, deviceData } = generateChartData(currentGranularity);
+            
+            if (chart) {
+                chart.data.labels = labels;
+                chart.data.datasets[0].data = accountData.map(v => v * 1000000);
+                chart.data.datasets[1].data = deviceData.map(v => v * 1000000);
+                chart.update();
+            }
+        }
+        
+        // Initialize chart
+        const initialData = generateChartData('month');
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: initialData.labels,
+                datasets: [{
+                    label: '登录账号数',
+                    data: initialData.accountData.map(v => v * 1000000),
+                    borderColor: '#1890ff',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 4
+                }, {
+                    label: '登录设备数',
+                    data: initialData.deviceData.map(v => v * 1000000),
+                    borderColor: '#faad14',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                const value = context.raw / 1000000;
+                                label += value.toFixed(1) + 'M';
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 20000000,
+                        max: 30000000,
+                        ticks: {
+                            callback: function(value) {
+                                return (value / 1000000).toFixed(1) + 'M';
+                            }
+                        },
+                        grid: {
+                            color: '#f0f0f0'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            maxRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: 10
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'nearest',
+                    axis: 'x',
+                    intersect: false
+                }
+            }
+        });
+        
+        // Tab switching functionality
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // Control button interactions
+        document.querySelectorAll('.control-btn, .icon-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                if (!this.classList.contains('date-picker-trigger')) {
+                    console.log('Button clicked:', this.textContent || this.title);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
