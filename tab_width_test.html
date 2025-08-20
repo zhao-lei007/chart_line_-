@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tab区域宽度调整验证</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            padding: 20px;
+            background: #f5f7fa;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1890ff;
+        }
+        .test-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #1890ff;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        .demo-link {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #1890ff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .demo-link:hover {
+            background: #40a9ff;
+        }
+        .comparison-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .before-after {
+            padding: 15px;
+            border: 2px solid #d9d9d9;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .before {
+            border-color: #ff7875;
+        }
+        .after {
+            border-color: #52c41a;
+        }
+        .mock-tabs-before {
+            display: flex;
+            gap: 0;
+            background: #f5f7fa;
+            border-radius: 4px;
+            padding: 2px;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .mock-tabs-after {
+            display: inline-flex;
+            gap: 0;
+            background: #f5f7fa;
+            border-radius: 4px;
+            padding: 2px;
+            margin: 10px 0;
+        }
+        .mock-tab {
+            padding: 8px 20px;
+            background: transparent;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        .mock-tab.active {
+            background: #1890ff;
+            color: white;
+        }
+        .width-indicator {
+            height: 2px;
+            background: #ff4d4f;
+            margin: 5px 0;
+        }
+        .width-indicator.before {
+            width: 100%;
+        }
+        .width-indicator.after {
+            width: 320px; /* 大约4个tab的宽度 */
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Tab区域宽度调整验证测试</h1>
+        <p>本页面用于验证指标切换tab区域宽度调整的效果和功能完整性。</p>
+        
+        <a href="index.html" class="demo-link">打开调整后的主页面</a>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">宽度调整效果对比</div>
+        
+        <div class="comparison-box">
+            <div class="before-after before">
+                <h4>调整前：占用全宽</h4>
+                <div class="mock-tabs-before">
+                    <button class="mock-tab active">活跃用户</button>
+                    <button class="mock-tab">ACU&PCU</button>
+                    <button class="mock-tab">累计用户</button>
+                    <button class="mock-tab">新老用户</button>
+                </div>
+                <div class="width-indicator before"></div>
+                <p style="font-size: 12px; color: #666;">红线表示tab容器占用的宽度（100%）</p>
+            </div>
+            
+            <div class="before-after after">
+                <h4>调整后：适应内容宽度</h4>
+                <div class="mock-tabs-after">
+                    <button class="mock-tab active">活跃用户</button>
+                    <button class="mock-tab">ACU&PCU</button>
+                    <button class="mock-tab">累计用户</button>
+                    <button class="mock-tab">新老用户</button>
+                </div>
+                <div class="width-indicator after"></div>
+                <p style="font-size: 12px; color: #666;">红线表示tab容器占用的宽度（适应内容）</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试1：宽度调整验证</div>
+        
+        <div class="test-step">
+            <strong>步骤1：</strong> 打开主页面，观察指标切换tab区域的宽度
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤2：</strong> 确认tab容器的宽度刚好容纳四个tab按钮
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤3：</strong> 确认"新老用户"按钮右侧没有多余的空白区域
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤4：</strong> 确认tab区域在页面中左对齐显示
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤5：</strong> 确认tab按钮之间的间距保持不变
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试2：功能完整性验证</div>
+        
+        <div class="test-step">
+            <strong>步骤1：</strong> 点击每个tab按钮，确认切换功能正常
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤2：</strong> 确认active状态的视觉效果正确
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤3：</strong> 确认hover效果正常显示
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤4：</strong> 确认tab按钮的点击区域没有缩小
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤5：</strong> 确认所有tab按钮的文字显示完整
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试3：响应式布局验证</div>
+        
+        <div class="test-step">
+            <strong>步骤1：</strong> 在桌面端（宽屏）下确认tab区域宽度合适
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤2：</strong> 调整浏览器窗口宽度，观察tab区域的响应
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤3：</strong> 在平板尺寸下确认tab按钮仍然可点击
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤4：</strong> 在移动端确认tab区域不会溢出屏幕
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤5：</strong> 确认在小屏幕下tab按钮文字不会被截断
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试4：视觉协调性验证</div>
+        
+        <div class="test-step">
+            <strong>步骤1：</strong> 确认tab区域与页面标题区域的对齐关系合理
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤2：</strong> 确认tab区域与图表区域的视觉平衡良好
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤3：</strong> 确认tab区域的边框和间距保持协调
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤4：</strong> 确认整体页面布局不显得不平衡
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">预期结果检查清单</div>
+        
+        <div class="test-result success">
+            ✓ Tab容器宽度紧贴内容，无多余空白
+        </div>
+        
+        <div class="test-result success">
+            ✓ Tab按钮功能和样式保持正常
+        </div>
+        
+        <div class="test-result success">
+            ✓ 响应式布局在各种屏幕尺寸下正常
+        </div>
+        
+        <div class="test-result success">
+            ✓ 与页面其他元素的视觉协调性良好
+        </div>
+        
+        <div class="test-result success">
+            ✓ 左对齐显示，布局逻辑清晰
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">技术实现说明</div>
+        
+        <div class="test-step">
+            <strong>主要调整：</strong> 将 <code>display: flex</code> 改为 <code>display: inline-flex</code>
+        </div>
+
+        <div class="test-step">
+            <strong>响应式优化：</strong> 添加媒体查询，在小屏幕下恢复为 <code>display: flex</code> 并调整padding
+        </div>
+
+        <div class="test-step">
+            <strong>效果：</strong> 桌面端适应内容宽度，移动端占用全宽确保可用性
+        </div>
+
+        <div class="test-step">
+            <strong>优势：</strong> 节省水平空间，视觉更紧凑，同时保持响应式兼容性
+        </div>
+
+        <div class="test-step">
+            <strong>兼容性：</strong> inline-flex和媒体查询在所有现代浏览器中都有良好支持
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">常见问题排查</div>
+        
+        <div class="test-step">
+            <strong>问题1：</strong> 如果tab按钮显示不完整
+            <br><strong>解决：</strong> 检查tab按钮的padding和font-size设置
+        </div>
+        
+        <div class="test-step">
+            <strong>问题2：</strong> 如果在小屏幕下tab溢出
+            <br><strong>解决：</strong> 可以考虑添加媒体查询，在小屏幕下调整tab样式
+        </div>
+        
+        <div class="test-step">
+            <strong>问题3：</strong> 如果tab区域看起来太靠左
+            <br><strong>解决：</strong> 可以在tabs-section中添加适当的左边距
+        </div>
+    </div>
+
+    <script>
+        // 为演示tab添加交互效果
+        document.querySelectorAll('.mock-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除同组中其他tab的active状态
+                const parent = this.parentElement;
+                parent.querySelectorAll('.mock-tab').forEach(t => t.classList.remove('active'));
+                // 添加当前tab的active状态
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

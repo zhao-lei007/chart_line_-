@@ -28,7 +28,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             padding-bottom: 15px;
             border-bottom: 1px solid #e8e8e8;
         }
@@ -61,8 +61,14 @@
             cursor: pointer;
         }
         
+        .tabs-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
         .tabs {
-            display: flex;
+            display: inline-flex;
             gap: 0;
             background: #f5f7fa;
             border-radius: 4px;
@@ -88,6 +94,28 @@
         .tab:hover:not(.active) {
             background: #e6f7ff;
             color: #1890ff;
+        }
+
+        /* 响应式设计：小屏幕下的tab样式优化 */
+        @media (max-width: 768px) {
+            .tabs {
+                width: 100%;
+                display: flex;
+            }
+
+            .tab {
+                padding: 8px 12px;
+                font-size: 13px;
+                flex: 1;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tab {
+                padding: 6px 8px;
+                font-size: 12px;
+            }
         }
         
         .controls {
@@ -625,6 +653,95 @@
         .legend-line.orange {
             background: #faad14;
         }
+
+        .legend-line.yellow-dashed {
+            background: linear-gradient(to right, #fadb14 50%, transparent 50%);
+            background-size: 8px 3px;
+        }
+
+        .legend-line.light-orange-dashed {
+            background: linear-gradient(to right, #ffc069 50%, transparent 50%);
+            background-size: 8px 3px;
+        }
+
+        .legend-line.gray-dotted {
+            background: linear-gradient(to right, #8c8c8c 30%, transparent 30%);
+            background-size: 4px 3px;
+        }
+
+        .legend-line.light-gray-dotted {
+            background: linear-gradient(to right, #bfbfbf 30%, transparent 30%);
+            background-size: 4px 3px;
+        }
+
+        .chart-comparison-dropdown {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1001;
+        }
+
+        .comparison-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            color: #262626;
+            height: 32px;
+            min-width: 120px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .comparison-trigger:hover {
+            border-color: #40a9ff;
+        }
+
+        .comparison-trigger.active {
+            border-color: #1890ff;
+        }
+
+        .comparison-menu {
+            position: absolute;
+            top: 36px;
+            right: 0;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            z-index: 1002;
+            display: none;
+            min-width: 140px;
+        }
+
+        .comparison-menu.show {
+            display: block;
+        }
+
+        .comparison-option {
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #262626;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            transition: background 0.3s ease;
+        }
+
+        .comparison-option:hover {
+            background: #f5f5f5;
+        }
+
+        .comparison-option.active {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
         
         /* Overlay */
         .overlay {
@@ -655,16 +772,7 @@
                     <span class="help-icon">?</span>
                 </h1>
             </div>
-        </div>
-        
-        <div class="header">
-            <div class="tabs">
-                <button class="tab active">活跃用户</button>
-                <button class="tab">ACU&PCU</button>
-                <button class="tab">累计用户</button>
-                <button class="tab">新老用户</button>
-            </div>
-            
+
             <div class="controls">
                 <button class="control-btn">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
@@ -886,12 +994,34 @@
                 </button>
             </div>
         </div>
-        
+
+        <div class="tabs-section">
+            <div class="tabs">
+                <button class="tab active">活跃用户</button>
+                <button class="tab">ACU&PCU</button>
+                <button class="tab">累计用户</button>
+                <button class="tab">新老用户</button>
+            </div>
+        </div>
+
         <div class="chart-container">
+            <div class="chart-comparison-dropdown">
+                <div class="comparison-trigger" id="comparisonTrigger">
+                    <span id="selectedComparison">去年同期</span>
+                    <span>▼</span>
+                </div>
+                <div class="comparison-menu" id="comparisonMenu">
+                    <button class="comparison-option active" data-value="last-year">去年同期</button>
+                    <button class="comparison-option" data-value="two-years-ago">前年同期</button>
+                    <button class="comparison-option" data-value="last-2-years">近2年对比</button>
+                    <button class="comparison-option" data-value="last-3-years">近3年对比</button>
+                    <button class="comparison-option" data-value="none">不显示同期数据</button>
+                </div>
+            </div>
             <canvas id="userChart"></canvas>
         </div>
         
-        <div class="legend">
+        <div class="legend" id="chartLegend">
             <div class="legend-item">
                 <span class="legend-line blue"></span>
                 <span>登录账号数</span>
@@ -922,6 +1052,10 @@
         let endDate = new Date('2025-08-31');
         let tempStartDate = null;
         let tempEndDate = null;
+
+        // Historical comparison variables
+        let selectedComparisonType = 'last-year';
+        let historicalDataCache = {};
         
         // Granularity dropdown functionality
         granularityTrigger.addEventListener('click', function(e) {
@@ -985,10 +1119,62 @@
             }
         }
         
+        // Historical comparison functionality
+        const comparisonTrigger = document.getElementById('comparisonTrigger');
+        const comparisonMenu = document.getElementById('comparisonMenu');
+        const selectedComparisonSpan = document.getElementById('selectedComparison');
+
+        // Comparison dropdown functionality
+        comparisonTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+
+            const isOpen = comparisonMenu.classList.contains('show');
+            if (isOpen) {
+                closeComparisonMenu();
+            } else {
+                openComparisonMenu();
+            }
+        });
+
+        function openComparisonMenu() {
+            comparisonMenu.classList.add('show');
+            comparisonTrigger.classList.add('active');
+        }
+
+        function closeComparisonMenu() {
+            comparisonMenu.classList.remove('show');
+            comparisonTrigger.classList.remove('active');
+        }
+
+        // Handle comparison option selection
+        const comparisonOptions = document.querySelectorAll('.comparison-option');
+        comparisonOptions.forEach(option => {
+            option.addEventListener('click', function(e) {
+                e.stopPropagation();
+
+                // Update active state
+                comparisonOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+
+                // Update current comparison type
+                selectedComparisonType = this.dataset.value;
+                selectedComparisonSpan.textContent = this.textContent;
+
+                // Update chart and legend
+                updateChartData();
+                updateLegendDisplay();
+
+                closeComparisonMenu();
+            });
+        });
+
         // Close menu when clicking outside
         document.addEventListener('click', function(e) {
             if (!granularityTrigger.contains(e.target) && !granularityMenu.contains(e.target)) {
                 closeGranularityMenu();
+            }
+            if (!comparisonTrigger.contains(e.target) && !comparisonMenu.contains(e.target)) {
+                closeComparisonMenu();
             }
         });
         
@@ -1523,45 +1709,283 @@
         const ctx = document.getElementById('userChart').getContext('2d');
         let chart = null;
         
+        // Generate historical data for a specific year
+        function generateHistoricalData(year, granularity) {
+            const cacheKey = `${year}-${granularity}`;
+            if (historicalDataCache[cacheKey]) {
+                return historicalDataCache[cacheKey];
+            }
+
+            let labels = [];
+            let accountData = [];
+            let deviceData = [];
+
+            // Calculate year difference from 2024 (base year)
+            const yearDiff = 2024 - year;
+            const growthFactor = Math.pow(0.92, yearDiff); // 8% annual decline for historical data
+            const seed = year * 1000; // Use fixed random seed for consistent data
+
+            switch(granularity) {
+                case 'month':
+                    // Generate monthly data for the specified year
+                    for (let month = 9; month <= 12; month++) {
+                        labels.push(`${year}-${month.toString().padStart(2, '0')}`);
+                    }
+                    for (let month = 1; month <= 8; month++) {
+                        labels.push(`${year + 1}-${month.toString().padStart(2, '0')}`);
+                    }
+
+                    // Base data adjusted for the year
+                    const baseAccountData = [22.0, 22.5, 23.0, 23.5, 24.0, 24.2, 24.5, 24.8, 25.0, 25.3, 25.5, 25.8];
+                    const baseDeviceData = [21.8, 22.3, 22.8, 23.3, 23.8, 24.0, 24.3, 24.6, 24.8, 25.1, 25.3, 25.6];
+
+                    accountData = baseAccountData.map((value, index) => {
+                        const random = Math.sin(seed + index) * 0.5;
+                        return value * growthFactor + random;
+                    });
+                    deviceData = baseDeviceData.map((value, index) => {
+                        const random = Math.sin(seed + index + 100) * 0.5;
+                        return value * growthFactor + random;
+                    });
+                    break;
+
+                case 'quarter':
+                    // Generate quarterly data for the specified year
+                    labels = [`${year}Q3`, `${year}Q4`, `${year + 1}Q1`, `${year + 1}Q2`];
+
+                    const baseAccountQuarterly = [23.5, 24.0, 24.5, 25.0];
+                    const baseDeviceQuarterly = [23.3, 23.8, 24.3, 24.8];
+
+                    accountData = baseAccountQuarterly.map((value, index) => {
+                        const random = Math.sin(seed + index) * 0.3;
+                        return value * growthFactor + random;
+                    });
+                    deviceData = baseDeviceQuarterly.map((value, index) => {
+                        const random = Math.sin(seed + index + 100) * 0.3;
+                        return value * growthFactor + random;
+                    });
+                    break;
+            }
+
+            const result = { labels, accountData, deviceData };
+            historicalDataCache[cacheKey] = result;
+            return result;
+        }
+
         // Generate chart data based on granularity
         function generateChartData(granularity) {
             const labels = [];
             let accountData = [];
             let deviceData = [];
-            
+
             switch(granularity) {
                 case 'month':
                     // Generate monthly data
-                    const months = ['2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02', 
+                    const months = ['2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02',
                                   '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08'];
                     labels.push(...months);
                     accountData = [22.0, 22.5, 23.0, 23.5, 24.0, 24.2, 24.5, 24.8, 25.0, 25.3, 25.5, 25.8];
                     deviceData = [21.8, 22.3, 22.8, 23.3, 23.8, 24.0, 24.3, 24.6, 24.8, 25.1, 25.3, 25.6];
                     break;
-                    
+
                 case 'quarter':
                     // Generate quarterly data
-                    labels.push('2024Q1', '2024Q2', '2024Q3', '2024Q4', '2025Q1', '2025Q2');
-                    accountData = [22.5, 23.5, 24.0, 24.5, 25.0, 25.5];
-                    deviceData = [22.3, 23.3, 23.8, 24.3, 24.8, 25.3];
+                    labels.push('2024Q3', '2024Q4', '2025Q1', '2025Q2');
+                    accountData = [23.5, 24.0, 24.5, 25.0];
+                    deviceData = [23.3, 23.8, 24.3, 24.8];
                     break;
-                    
+
             }
-            
+
             return { labels, accountData, deviceData };
         }
         
         function updateChartData() {
             const { labels, accountData, deviceData } = generateChartData(currentGranularity);
-            
+
             if (chart) {
+                // Clear existing datasets
+                chart.data.datasets = [];
+
+                // Add current year datasets
+                chart.data.datasets.push({
+                    label: '登录账号数',
+                    data: accountData.map(v => v * 1000000),
+                    borderColor: '#1890ff',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 4
+                });
+
+                chart.data.datasets.push({
+                    label: '登录设备数',
+                    data: deviceData.map(v => v * 1000000),
+                    borderColor: '#faad14',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 4
+                });
+
+                // Add historical datasets if not "none"
+                if (selectedComparisonType !== 'none') {
+                    addHistoricalDatasets();
+                }
+
                 chart.data.labels = labels;
-                chart.data.datasets[0].data = accountData.map(v => v * 1000000);
-                chart.data.datasets[1].data = deviceData.map(v => v * 1000000);
                 chart.update();
             }
         }
+
+        function addHistoricalDatasets() {
+            const currentYear = 2024;
+
+            switch(selectedComparisonType) {
+                case 'last-year':
+                    addYearDatasets(currentYear - 1, '#fadb14', '#ffc069', [5, 5]);
+                    break;
+                case 'two-years-ago':
+                    addYearDatasets(currentYear - 2, '#8c8c8c', '#bfbfbf', [2, 2]);
+                    break;
+                case 'last-2-years':
+                    addYearDatasets(currentYear - 1, '#fadb14', '#ffc069', [5, 5]);
+                    addYearDatasets(currentYear - 2, '#8c8c8c', '#bfbfbf', [2, 2]);
+                    break;
+                case 'last-3-years':
+                    addYearDatasets(currentYear - 1, '#fadb14', '#ffc069', [5, 5]);
+                    addYearDatasets(currentYear - 2, '#8c8c8c', '#bfbfbf', [2, 2]);
+                    addYearDatasets(currentYear - 3, '#d9d9d9', '#f0f0f0', [1, 3]);
+                    break;
+            }
+        }
+
+        function addYearDatasets(year, accountColor, deviceColor, borderDash) {
+            const { accountData, deviceData } = generateHistoricalData(year, currentGranularity);
+
+            chart.data.datasets.push({
+                label: `${year}年登录账号数`,
+                data: accountData.map(v => v * 1000000),
+                borderColor: accountColor,
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                borderDash: borderDash,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 4
+            });
+
+            chart.data.datasets.push({
+                label: `${year}年登录设备数`,
+                data: deviceData.map(v => v * 1000000),
+                borderColor: deviceColor,
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                borderDash: borderDash,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 4
+            });
+        }
         
+        // Update legend display
+        function updateLegendDisplay() {
+            const legendContainer = document.getElementById('chartLegend');
+            let legendHTML = `
+                <div class="legend-item">
+                    <span class="legend-line blue"></span>
+                    <span>登录账号数</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line orange"></span>
+                    <span>登录设备数</span>
+                </div>
+            `;
+
+            if (selectedComparisonType !== 'none') {
+                const currentYear = 2024;
+
+                switch(selectedComparisonType) {
+                    case 'last-year':
+                        legendHTML += `
+                            <div class="legend-item">
+                                <span class="legend-line yellow-dashed"></span>
+                                <span>${currentYear - 1}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-orange-dashed"></span>
+                                <span>${currentYear - 1}年登录设备数</span>
+                            </div>
+                        `;
+                        break;
+                    case 'two-years-ago':
+                        legendHTML += `
+                            <div class="legend-item">
+                                <span class="legend-line gray-dotted"></span>
+                                <span>${currentYear - 2}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-gray-dotted"></span>
+                                <span>${currentYear - 2}年登录设备数</span>
+                            </div>
+                        `;
+                        break;
+                    case 'last-2-years':
+                        legendHTML += `
+                            <div class="legend-item">
+                                <span class="legend-line yellow-dashed"></span>
+                                <span>${currentYear - 1}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-orange-dashed"></span>
+                                <span>${currentYear - 1}年登录设备数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line gray-dotted"></span>
+                                <span>${currentYear - 2}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-gray-dotted"></span>
+                                <span>${currentYear - 2}年登录设备数</span>
+                            </div>
+                        `;
+                        break;
+                    case 'last-3-years':
+                        legendHTML += `
+                            <div class="legend-item">
+                                <span class="legend-line yellow-dashed"></span>
+                                <span>${currentYear - 1}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-orange-dashed"></span>
+                                <span>${currentYear - 1}年登录设备数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line gray-dotted"></span>
+                                <span>${currentYear - 2}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-gray-dotted"></span>
+                                <span>${currentYear - 2}年登录设备数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line" style="background: #d9d9d9;"></span>
+                                <span>${currentYear - 3}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line" style="background: #f0f0f0;"></span>
+                                <span>${currentYear - 3}年登录设备数</span>
+                            </div>
+                        `;
+                        break;
+                }
+            }
+
+            legendContainer.innerHTML = legendHTML;
+        }
+
         // Initialize chart
         const initialData = generateChartData('month');
         chart = new Chart(ctx, {
@@ -1599,6 +2023,9 @@
                         mode: 'index',
                         intersect: false,
                         callbacks: {
+                            title: function(context) {
+                                return context[0].label;
+                            },
                             label: function(context) {
                                 let label = context.dataset.label || '';
                                 if (label) {
@@ -1606,6 +2033,26 @@
                                 }
                                 const value = context.raw / 1000000;
                                 label += value.toFixed(1) + 'M';
+
+                                // Add year-over-year comparison if historical data is enabled
+                                if (selectedComparisonType !== 'none' && !label.includes('年')) {
+                                    const currentDataIndex = context.dataIndex;
+                                    const currentValue = context.raw;
+
+                                    // Find corresponding historical data
+                                    const historicalDataset = chart.data.datasets.find(dataset =>
+                                        dataset.label.includes('年') &&
+                                        dataset.label.includes(context.dataset.label.includes('账号') ? '账号' : '设备')
+                                    );
+
+                                    if (historicalDataset && historicalDataset.data[currentDataIndex]) {
+                                        const historicalValue = historicalDataset.data[currentDataIndex];
+                                        const changePercent = ((currentValue - historicalValue) / historicalValue * 100).toFixed(1);
+                                        const changeSign = changePercent >= 0 ? '+' : '';
+                                        label += ` (${changeSign}${changePercent}% vs 去年同期)`;
+                                    }
+                                }
+
                                 return label;
                             }
                         }
@@ -1643,7 +2090,11 @@
                 }
             }
         });
-        
+
+        // Initialize chart data and legend with default comparison
+        updateChartData();
+        updateLegendDisplay();
+
         // Tab switching functionality
         const tabs = document.querySelectorAll('.tab');
         tabs.forEach(tab => {

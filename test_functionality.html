@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史对比功能测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            padding: 20px;
+            background: #f5f7fa;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1890ff;
+        }
+        .test-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #1890ff;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        .error {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #ff4d4f;
+        }
+        .demo-link {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #1890ff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .demo-link:hover {
+            background: #40a9ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>历史同期数据对比功能测试指南</h1>
+        <p>本页面提供了详细的功能测试步骤，帮助验证历史对比功能是否正常工作。</p>
+        
+        <a href="index.html" class="demo-link">打开主演示页面</a>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试1：基本功能验证</div>
+
+        <div class="test-step">
+            <strong>步骤1：</strong> 打开主页面，确认图表默认显示4条数据线（当前年份2条实线 + 去年同期2条虚线）
+        </div>
+
+        <div class="test-step">
+            <strong>步骤2：</strong> 确认图表右上角显示对比年份选择器，默认选择"去年同期"
+        </div>
+
+        <div class="test-step">
+            <strong>步骤3：</strong> 确认图例显示4条线的说明（当前年份实线 + 去年同期虚线）
+        </div>
+
+        <div class="test-step">
+            <strong>步骤4：</strong> 点击对比年份选择器，确认下拉菜单正常展开
+        </div>
+
+        <div class="test-step">
+            <strong>步骤5：</strong> 确认下拉菜单包含5个选项，最后一项为"不显示同期数据"
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试2：对比年份切换</div>
+
+        <div class="test-step">
+            <strong>步骤1：</strong> 点击图表右上角的对比年份下拉菜单
+        </div>
+
+        <div class="test-step">
+            <strong>步骤2：</strong> 选择"不显示同期数据"，确认图表只显示当前年份的2条数据线
+        </div>
+
+        <div class="test-step">
+            <strong>步骤3：</strong> 选择"前年同期"，确认图表显示灰色点线（前年数据）
+        </div>
+
+        <div class="test-step">
+            <strong>步骤4：</strong> 选择"近2年对比"，确认同时显示去年和前年的数据线
+        </div>
+
+        <div class="test-step">
+            <strong>步骤5：</strong> 选择"近3年对比"，确认显示3年的历史数据对比
+        </div>
+
+        <div class="test-step">
+            <strong>步骤6：</strong> 确认每次切换后图例都正确更新
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试3：交互功能验证</div>
+        
+        <div class="test-step">
+            <strong>步骤1：</strong> 鼠标悬停在图表上，确认工具提示显示所有数据线的数值
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤2：</strong> 确认工具提示显示同比变化百分比（如：+5.2% vs 去年同期）
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤3：</strong> 切换时间粒度（月/季），确认历史数据正确更新
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤4：</strong> 关闭历史对比，确认图表恢复到只显示当前年份数据
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试4：边界情况验证</div>
+
+        <div class="test-step">
+            <strong>步骤1：</strong> 快速多次切换对比年份选项，确认图表更新正常
+        </div>
+
+        <div class="test-step">
+            <strong>步骤2：</strong> 在"不显示同期数据"状态下，确认只显示当前年份数据
+        </div>
+
+        <div class="test-step">
+            <strong>步骤3：</strong> 切换不同的时间范围，确认历史数据正确对齐
+        </div>
+
+        <div class="test-step">
+            <strong>步骤4：</strong> 刷新页面，确认默认显示"去年同期"对比数据
+        </div>
+
+        <div class="test-step">
+            <strong>步骤5：</strong> 确认对比年份选择器在图表右上角位置正确显示
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">预期结果检查清单</div>
+        
+        <div class="test-result success">
+            ✓ 对比年份选择器位置正确，在图表右上角显示
+        </div>
+
+        <div class="test-result success">
+            ✓ 默认显示"去年同期"对比数据，交互逻辑简化
+        </div>
+        
+        <div class="test-result success">
+            ✓ 图表显示正确的线条样式（实线、虚线、点线）
+        </div>
+        
+        <div class="test-result success">
+            ✓ 图例动态更新，准确反映当前显示的数据线
+        </div>
+        
+        <div class="test-result success">
+            ✓ 工具提示显示详细信息和同比变化
+        </div>
+        
+        <div class="test-result success">
+            ✓ 历史数据与当前数据时间轴正确对齐
+        </div>
+        
+        <div class="test-result success">
+            ✓ 性能良好，切换响应迅速
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">常见问题排查</div>
+        
+        <div class="test-step">
+            <strong>问题1：</strong> 如果历史对比按钮点击无反应
+            <br><strong>解决：</strong> 检查浏览器控制台是否有JavaScript错误
+        </div>
+        
+        <div class="test-step">
+            <strong>问题2：</strong> 如果图表显示异常
+            <br><strong>解决：</strong> 确认Chart.js库正确加载，检查网络连接
+        </div>
+        
+        <div class="test-step">
+            <strong>问题3：</strong> 如果虚线样式不显示
+            <br><strong>解决：</strong> 检查CSS样式是否正确加载，确认浏览器支持CSS渐变
+        </div>
+        
+        <div class="test-step">
+            <strong>问题4：</strong> 如果数据对齐有问题
+            <br><strong>解决：</strong> 检查历史数据生成逻辑，确认时间范围计算正确
+        </div>
+    </div>
+</body>
+</html>

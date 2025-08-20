@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>布局调整验证测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            padding: 20px;
+            background: #f5f7fa;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1890ff;
+        }
+        .test-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #1890ff;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #52c41a;
+        }
+        .demo-link {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #1890ff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .demo-link:hover {
+            background: #40a9ff;
+        }
+        .layout-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .layout-box {
+            padding: 15px;
+            border: 2px solid #d9d9d9;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .layout-before {
+            border-color: #ff7875;
+        }
+        .layout-after {
+            border-color: #52c41a;
+        }
+        .layout-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e8e8e8;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>布局调整验证测试</h1>
+        <p>本页面用于验证趋势图页面布局调整后的功能完整性和视觉效果。</p>
+        
+        <a href="index.html" class="demo-link">打开调整后的主页面</a>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">布局变化对比</div>
+        
+        <div class="layout-comparison">
+            <div class="layout-box layout-before">
+                <h4>调整前布局</h4>
+                <div class="layout-item">1. 页面标题区域（"用户规模"）</div>
+                <div class="layout-item">2. 左侧：指标切换tabs | 右侧：功能按钮区域</div>
+                <div class="layout-item">3. 图表区域</div>
+                <div class="layout-item">4. 图例区域</div>
+            </div>
+            
+            <div class="layout-box layout-after">
+                <h4>调整后布局</h4>
+                <div class="layout-item">1. 左侧：页面标题 | 右侧：功能按钮区域</div>
+                <div class="layout-item">2. 指标切换tabs区域</div>
+                <div class="layout-item">3. 图表区域</div>
+                <div class="layout-item">4. 图例区域</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试1：布局结构验证</div>
+        
+        <div class="test-step">
+            <strong>步骤1：</strong> 打开主页面，确认页面标题"用户规模"位于左上角
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤2：</strong> 确认功能按钮区域（筛选、月/季、日期选择器、图标按钮）位于右上角
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤3：</strong> 确认指标切换tabs（活跃用户、ACU&PCU等）位于第二行，独立成行
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤4：</strong> 确认图表区域位于tabs下方，对比年份选择器在图表右上角
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤5：</strong> 确认图例区域位于图表下方，位置未变
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试2：功能完整性验证</div>
+        
+        <div class="test-step">
+            <strong>步骤1：</strong> 点击不同的指标tabs，确认切换正常，active状态正确
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤2：</strong> 点击"筛选"按钮，确认功能正常
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤3：</strong> 测试粒度选择下拉菜单（月/季），确认切换正常
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤4：</strong> 测试日期选择器，确认弹窗正常显示和功能正常
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤5：</strong> 测试右侧图标按钮（表格、复制、下载、收藏），确认点击响应正常
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤6：</strong> 测试图表右上角的对比年份选择器，确认功能不受影响
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试3：视觉效果验证</div>
+        
+        <div class="test-step">
+            <strong>步骤1：</strong> 确认页面标题与功能按钮在同一行，视觉平衡良好
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤2：</strong> 确认tabs区域有适当的上下间距，不显得拥挤
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤3：</strong> 确认整体布局层次清晰，各区域边界明确
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤4：</strong> 确认在不同浏览器窗口大小下布局保持协调
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">测试4：响应式布局验证</div>
+        
+        <div class="test-step">
+            <strong>步骤1：</strong> 调整浏览器窗口宽度，确认布局自适应正常
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤2：</strong> 在较小屏幕下，确认功能按钮不会被挤压或重叠
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤3：</strong> 确认tabs在小屏幕下仍然可以正常显示和点击
+        </div>
+        
+        <div class="test-step">
+            <strong>步骤4：</strong> 确认图表和图例在不同屏幕尺寸下正常显示
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">预期结果检查清单</div>
+        
+        <div class="test-result success">
+            ✓ 页面标题与功能按钮在同一行，布局更紧凑
+        </div>
+        
+        <div class="test-result success">
+            ✓ 指标切换tabs独立成行，视觉层次更清晰
+        </div>
+        
+        <div class="test-result success">
+            ✓ 所有原有功能保持正常工作
+        </div>
+        
+        <div class="test-result success">
+            ✓ 图表区域和对比年份选择器不受影响
+        </div>
+        
+        <div class="test-result success">
+            ✓ 响应式布局兼容性良好
+        </div>
+        
+        <div class="test-result success">
+            ✓ 整体视觉效果协调，间距合适
+        </div>
+    </div>
+
+    <div class="test-container">
+        <div class="test-title">布局优势分析</div>
+        
+        <div class="test-step">
+            <strong>空间利用：</strong> 将标题和功能按钮合并到同一行，节省了垂直空间
+        </div>
+        
+        <div class="test-step">
+            <strong>视觉层次：</strong> tabs独立成行后，指标切换更加突出和直观
+        </div>
+        
+        <div class="test-step">
+            <strong>操作便利：</strong> 功能按钮位于右上角，符合用户操作习惯
+        </div>
+        
+        <div class="test-step">
+            <strong>内容聚焦：</strong> 图表区域获得更多垂直空间，内容展示更充分
+        </div>
+    </div>
+</body>
+</html>

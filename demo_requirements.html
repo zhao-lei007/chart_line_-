@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史同期数据对比功能 - 需求演示文档</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        .demo-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 左侧演示区域 */
+        .demo-area {
+            width: 60%;
+            background: white;
+            padding: 20px;
+            border-right: 2px solid #e8e8e8;
+            overflow-y: auto;
+        }
+
+        .demo-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1890ff;
+            margin-bottom: 20px;
+            text-align: center;
+            padding: 10px;
+            background: #f0f8ff;
+            border-radius: 6px;
+            border: 1px solid #d6e7ff;
+        }
+
+        /* 右侧需求文档区域 */
+        .requirements-area {
+            width: 40%;
+            background: white;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+        
+        .requirements-content {
+            padding: 30px;
+        }
+        
+        .doc-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #1890ff;
+        }
+        
+        .doc-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1890ff;
+            margin-bottom: 10px;
+        }
+        
+        .doc-subtitle {
+            font-size: 16px;
+            color: #666;
+            font-weight: 400;
+        }
+        
+        .section {
+            margin-bottom: 35px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 15px;
+            padding-left: 15px;
+            border-left: 4px solid #1890ff;
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 4px;
+        }
+        
+        .subsection {
+            margin-bottom: 20px;
+        }
+        
+        .subsection-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #595959;
+            margin-bottom: 10px;
+            padding-left: 10px;
+            border-left: 3px solid #52c41a;
+        }
+        
+        .content-text {
+            line-height: 1.6;
+            color: #595959;
+            margin-bottom: 12px;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.5;
+            color: #595959;
+        }
+        
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #52c41a;
+            font-weight: bold;
+        }
+        
+        .tech-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .tech-list li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+            line-height: 1.5;
+            color: #595959;
+        }
+        
+        .tech-list li:before {
+            content: "▶";
+            position: absolute;
+            left: 0;
+            color: #1890ff;
+            font-size: 12px;
+        }
+        
+        .highlight-box {
+            background: #fff7e6;
+            border: 1px solid #ffd591;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .highlight-title {
+            font-weight: 600;
+            color: #d46b08;
+            margin-bottom: 8px;
+        }
+        
+        .warning-box {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .warning-title {
+            font-weight: 600;
+            color: #cf1322;
+            margin-bottom: 8px;
+        }
+        
+        .code-block {
+            background: #f6f8fa;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            padding: 12px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            color: #24292e;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+        
+        .status-implemented {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+        
+        .status-required {
+            background: #fff7e6;
+            color: #d46b08;
+            border: 1px solid #ffd591;
+        }
+
+        .status-spec {
+            background: #e6f7ff;
+            color: #1890ff;
+            border: 1px solid #91d5ff;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .spec-table th,
+        .spec-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+            border-right: 1px solid #e8e8e8;
+        }
+        
+        .spec-table th {
+            background: #fafafa;
+            font-weight: 600;
+            color: #262626;
+        }
+        
+        .spec-table td {
+            color: #595959;
+        }
+        
+        /* 图表相关样式 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .title-section {
+            flex: 1;
+        }
+
+        .main-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #262626;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .help-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #d9d9d9;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: help;
+        }
+
+        .tabs-section {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .tabs {
+            display: inline-flex;
+            gap: 0;
+            background: #f5f7fa;
+            border-radius: 4px;
+            padding: 2px;
+        }
+
+        .tab {
+            padding: 6px 12px;
+            background: transparent;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 12px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #1890ff;
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .chart-container {
+            position: relative;
+            margin-bottom: 15px;
+            height: 350px;
+        }
+
+        .chart-comparison-dropdown {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1001;
+        }
+
+        .comparison-trigger {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            color: #262626;
+            height: 24px;
+            min-width: 80px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .comparison-trigger:hover {
+            border-color: #40a9ff;
+        }
+
+        .comparison-trigger.active {
+            border-color: #1890ff;
+        }
+
+        .comparison-menu {
+            position: absolute;
+            top: 28px;
+            right: 0;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            z-index: 1002;
+            display: none;
+            min-width: 120px;
+        }
+
+        .comparison-menu.show {
+            display: block;
+        }
+
+        .comparison-option {
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #262626;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            transition: background 0.3s ease;
+        }
+
+        .comparison-option:hover {
+            background: #f5f5f5;
+        }
+
+        .comparison-option.active {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .legend-line {
+            width: 16px;
+            height: 3px;
+            border-radius: 1px;
+        }
+
+        .legend-line.blue {
+            background: #1890ff;
+        }
+
+        .legend-line.orange {
+            background: #faad14;
+        }
+
+        .legend-line.yellow-dashed {
+            background: linear-gradient(to right, #fadb14 50%, transparent 50%);
+            background-size: 6px 3px;
+        }
+
+        .legend-line.light-orange-dashed {
+            background: linear-gradient(to right, #ffc069 50%, transparent 50%);
+            background-size: 6px 3px;
+        }
+
+        .legend-line.gray-dotted {
+            background: linear-gradient(to right, #8c8c8c 30%, transparent 30%);
+            background-size: 3px 3px;
+        }
+
+        .legend-line.light-gray-dotted {
+            background: linear-gradient(to right, #bfbfbf 30%, transparent 30%);
+            background-size: 3px 3px;
+        }
+
+        /* 功能按钮区域样式 */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #595959;
+            transition: all 0.3s ease;
+            height: 28px;
+        }
+
+        .control-btn:hover {
+            border-color: #40a9ff;
+            color: #1890ff;
+        }
+
+        .granularity-dropdown {
+            position: relative;
+        }
+
+        .granularity-trigger {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            color: #262626;
+            height: 28px;
+            min-width: 50px;
+        }
+
+        .granularity-trigger:hover {
+            border-color: #40a9ff;
+        }
+
+        .granularity-trigger.active {
+            border-color: #1890ff;
+        }
+
+        .granularity-menu {
+            position: absolute;
+            top: 32px;
+            left: 0;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            z-index: 1001;
+            display: none;
+            min-width: 60px;
+        }
+
+        .granularity-menu.show {
+            display: block;
+        }
+
+        .granularity-option {
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            color: #262626;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            transition: background 0.3s ease;
+        }
+
+        .granularity-option:hover {
+            background: #f5f5f5;
+        }
+
+        .granularity-option.active {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .date-picker {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            color: #262626;
+            height: 28px;
+            transition: border-color 0.3s ease;
+        }
+
+        .date-picker:hover {
+            border-color: #40a9ff;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            margin-left: auto;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+            color: #595959;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            border-color: #40a9ff;
+            color: #1890ff;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .demo-container {
+                flex-direction: column;
+            }
+
+            .demo-area,
+            .requirements-area {
+                width: 100%;
+            }
+
+            .demo-area {
+                border-right: none;
+                border-bottom: 2px solid #e8e8e8;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+
+            .controls {
+                gap: 8px;
+            }
+
+            .control-btn,
+            .granularity-trigger,
+            .date-picker,
+            .action-btn {
+                font-size: 11px;
+                padding: 4px 8px;
+                height: 24px;
+            }
+
+            .action-btn {
+                width: 24px;
+                height: 24px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .action-buttons {
+                margin-left: 0;
+                margin-top: 6px;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="demo-container">
+        <!-- 左侧演示区域 -->
+        <div class="demo-area">
+            <div class="demo-title">
+                📊 功能原型演示区域
+            </div>
+
+            <div style="background: #f0f8ff; border: 1px solid #d6e7ff; border-radius: 4px; padding: 10px; margin-bottom: 15px; font-size: 12px; color: #1890ff;">
+                <strong>说明：</strong>左侧展示的是功能原型演示，用于帮助开发团队理解需求。右侧文档描述的是实际需要开发实现的功能规格。
+            </div>
+            
+            <!-- 嵌入的图表功能演示 -->
+            <div class="header">
+                <div class="title-section">
+                    <h1 class="main-title" style="font-size: 16px;">
+                        用户规模
+                        <span class="help-icon">?</span>
+                    </h1>
+                </div>
+
+                <div class="controls">
+                    <button class="control-btn">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h1A1.5 1.5 0 0 1 7 5.5v1A1.5 1.5 0 0 1 5.5 8h-1A1.5 1.5 0 0 1 3 6.5v-1zM4.5 5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1z"/>
+                            <path d="M7 10.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5zm2-5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5zm2 5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5z"/>
+                        </svg>
+                        <span>筛选</span>
+                    </button>
+
+                    <div class="granularity-dropdown">
+                        <div class="granularity-trigger" id="granularityTrigger">
+                            <span id="selectedGranularity">月</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="granularity-menu" id="granularityMenu">
+                            <button class="granularity-option active" data-value="month">月</button>
+                            <button class="granularity-option" data-value="quarter">季</button>
+                        </div>
+                    </div>
+
+                    <div class="date-picker" id="datePicker">
+                        <span id="dateRangeDisplay">2024年09月 - 2025年08月</span>
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/>
+                        </svg>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="action-btn" title="表格视图">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm15 2h-4v3h4V4zm0 4h-4v3h4V8zm0 4h-4v3h3a1 1 0 0 0 1-1v-2zm-5 3v-3H6v3h4zm-5 0v-3H1v2a1 1 0 0 0 1 1h3zm-4-4h4V8H1v3zm0-4h4V4H1v3zm5-3v3h4V4H6zm4 4H6v3h4V8z"/>
+                            </svg>
+                        </button>
+                        <button class="action-btn" title="复制">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+                                <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+                            </svg>
+                        </button>
+                        <button class="action-btn" title="下载">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                            </svg>
+                        </button>
+                        <button class="action-btn" title="收藏">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M2 2v13.5a.5.5 0 0 0 .74.439L8 13.069l5.26 2.87A.5.5 0 0 0 14 15.5V2a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tabs-section">
+                <div class="tabs">
+                    <button class="tab active">活跃用户</button>
+                    <button class="tab">ACU&PCU</button>
+                    <button class="tab">累计用户</button>
+                    <button class="tab">新老用户</button>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-comparison-dropdown">
+                    <div class="comparison-trigger" id="comparisonTrigger">
+                        <span id="selectedComparison">去年同期</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="comparison-menu" id="comparisonMenu">
+                        <button class="comparison-option active" data-value="last-year">去年同期</button>
+                        <button class="comparison-option" data-value="two-years-ago">前年同期</button>
+                        <button class="comparison-option" data-value="last-2-years">近2年对比</button>
+                        <button class="comparison-option" data-value="last-3-years">近3年对比</button>
+                        <button class="comparison-option" data-value="none">不显示同期数据</button>
+                    </div>
+                </div>
+                <canvas id="userChart"></canvas>
+            </div>
+
+            <div class="legend" id="chartLegend">
+                <div class="legend-item">
+                    <span class="legend-line blue"></span>
+                    <span>登录账号数</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line orange"></span>
+                    <span>登录设备数</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右侧需求文档区域 -->
+        <div class="requirements-area">
+            <div class="requirements-content">
+                <div class="doc-header">
+                    <h1 class="doc-title">历史同期数据对比功能</h1>
+                    <p class="doc-subtitle">功能需求规格说明书 v1.0</p>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title">1. 功能概述</h2>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">业务价值</h3>
+                        <p class="content-text">
+                            历史同期数据对比功能为用户提供了强大的趋势分析能力，通过在同一张图表上展示当前数据与历史同期数据的对比，
+                            帮助用户快速识别业务增长趋势、季节性变化和异常波动，为数据驱动的决策提供有力支持。
+                        </p>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">用户场景</h3>
+                        <ul class="feature-list">
+                            <li>业务分析师需要对比今年与去年同期的用户增长情况</li>
+                            <li>产品经理希望了解功能上线后的长期效果对比</li>
+                            <li>运营人员需要分析营销活动的年度对比效果</li>
+                            <li>管理层要求查看多年度的业务发展趋势对比</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">集成方式</h3>
+                        <p class="content-text">
+                            该功能与现有的趋势图表无缝集成，通过图表右上角的对比年份选择器进行控制，
+                            不影响原有的指标切换、粒度选择、日期范围等功能的正常使用。
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title">2. 功能规格说明 <span class="status-badge status-required">待开发</span></h2>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">默认行为</h3>
+                        <div class="highlight-box">
+                            <div class="highlight-title">需求规格</div>
+                            <p>系统需要在页面加载时默认显示去年同期对比数据，用户无需额外操作即可看到对比效果，以提升首次使用体验。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">对比选项</h3>
+                        <div class="table-container">
+                            <table class="spec-table">
+                                <thead>
+                                    <tr>
+                                        <th>选项名称</th>
+                                        <th>功能描述</th>
+                                        <th>数据线数量</th>
+                                        <th>实现状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>去年同期</td>
+                                        <td>需要显示去年同期的数据对比</td>
+                                        <td>4条（当前2条+去年2条）</td>
+                                        <td><span class="status-badge status-required">待开发</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>前年同期</td>
+                                        <td>需要显示前年同期的数据对比</td>
+                                        <td>4条（当前2条+前年2条）</td>
+                                        <td><span class="status-badge status-required">待开发</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>近2年对比</td>
+                                        <td>需要同时显示去年和前年的数据</td>
+                                        <td>6条（当前2条+去年2条+前年2条）</td>
+                                        <td><span class="status-badge status-required">待开发</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>近3年对比</td>
+                                        <td>需要显示近3年的历史数据对比</td>
+                                        <td>8条（当前2条+3年历史6条）</td>
+                                        <td><span class="status-badge status-required">待开发</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>不显示同期数据</td>
+                                        <td>需要支持只显示当前年份数据</td>
+                                        <td>2条（仅当前年份）</td>
+                                        <td><span class="status-badge status-required">待开发</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">交互方式</h3>
+                        <p class="content-text">
+                            系统需要提供图表右上角的下拉选择器，允许用户切换不同的对比模式，操作应简单直观，
+                            选择后图表和图例需要实时更新，无需页面刷新。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">3. 性能限制条件 <span class="status-badge status-required">待实现</span></h2>
+
+                    <div class="warning-box">
+                        <div class="warning-title">核心限制条件</div>
+                        <p><strong>当主数据查询期数超过12期时，自动禁用历史同期对比功能</strong></p>
+                        <p>这是为了防止数据量过大导致的性能问题和用户体验下降。</p>
+                    </div>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">数据量控制</h3>
+                        <ul class="tech-list">
+                            <li>同时显示的对比线数量不超过6条（当前年份2条+历史年份最多4条）</li>
+                            <li>单次查询的数据点不超过144个（12期×12个月）</li>
+                            <li>历史数据缓存时间为30分钟，减少重复查询</li>
+                            <li>超过限制时显示友好提示，建议用户缩小时间范围</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">查询优化策略</h3>
+                        <div class="code-block">
+// 伪代码示例：查询限制逻辑
+if (queryPeriods > 12) {
+    disableHistoricalComparison();
+    showLimitationMessage("数据范围过大，已禁用历史对比功能");
+} else {
+    enableHistoricalComparison();
+    loadHistoricalData(selectedYears);
+}</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">4. 技术实现要求</h2>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">前端要求 <span class="status-badge status-required">待开发</span></h3>
+                        <ul class="tech-list">
+                            <li>需要使用Chart.js库实现多数据集显示功能</li>
+                            <li>需要支持不同线条样式：实线、虚线、点线</li>
+                            <li>需要实现动态图例更新和工具提示增强</li>
+                            <li>需要提供响应式布局，适配不同屏幕尺寸</li>
+                            <li>需要使用localStorage实现客户端数据缓存</li>
+                        </ul>
+
+                        <div class="code-block">
+// Chart.js配置示例
+datasets: [{
+    label: '2024年登录账号数',
+    borderColor: '#1890ff',
+    borderDash: [],  // 实线
+}, {
+    label: '2023年登录账号数',
+    borderColor: '#fadb14',
+    borderDash: [5, 5],  // 虚线
+}]</div>
+                    </div>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">后端要求 <span class="status-badge status-required">待实现</span></h3>
+                        <ul class="tech-list">
+                            <li>提供历史同期数据查询API接口</li>
+                            <li>支持按年份和时间粒度（月/季度）查询</li>
+                            <li>实现数据缓存机制，提升查询性能</li>
+                            <li>提供数据可用性检查接口</li>
+                            <li>支持批量查询多个年份的数据</li>
+                        </ul>
+
+                        <div class="code-block">
+// API接口设计示例
+GET /api/historical-data?
+    years=2023,2022&
+    granularity=month&
+    startDate=2024-01&
+    endDate=2024-12&
+    metrics=login_accounts,login_devices</div>
+                    </div>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">数据格式要求</h3>
+                        <p class="content-text">确保历史数据与当前数据的时间轴正确对齐，支持跨年查询和数据缺失处理。</p>
+
+                        <div class="code-block">
+// 响应数据格式示例
+{
+    "success": true,
+    "data": {
+        "2023": {
+            "labels": ["2023-01", "2023-02", ...],
+            "login_accounts": [22000000, 22500000, ...],
+            "login_devices": [21800000, 22300000, ...]
+        },
+        "2022": { ... }
+    },
+    "meta": {
+        "alignment": "month",
+        "missing_periods": []
+    }
+}</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">5. 用户体验规范 <span class="status-badge status-required">待开发</span></h2>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">视觉设计规范</h3>
+                        <div class="table-container">
+                            <table class="spec-table">
+                                <thead>
+                                    <tr>
+                                        <th>数据类型</th>
+                                        <th>颜色</th>
+                                        <th>线条样式</th>
+                                        <th>用途说明</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>当前年份账号数</td>
+                                        <td>#1890ff（蓝色）</td>
+                                        <td>实线</td>
+                                        <td>主要数据线，最醒目</td>
+                                    </tr>
+                                    <tr>
+                                        <td>当前年份设备数</td>
+                                        <td>#faad14（橙色）</td>
+                                        <td>实线</td>
+                                        <td>主要数据线，次要指标</td>
+                                    </tr>
+                                    <tr>
+                                        <td>去年同期数据</td>
+                                        <td>#fadb14/#ffc069（黄色系）</td>
+                                        <td>虚线</td>
+                                        <td>历史对比，易于区分</td>
+                                    </tr>
+                                    <tr>
+                                        <td>前年同期数据</td>
+                                        <td>#8c8c8c/#bfbfbf（灰色系）</td>
+                                        <td>点线</td>
+                                        <td>更早期数据，视觉权重较低</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">交互反馈规范</h3>
+                        <ul class="feature-list">
+                            <li>工具提示需要显示具体数值和同比变化百分比</li>
+                            <li>图例需要动态更新，清晰标识各条线代表的年份</li>
+                            <li>选择器状态变化需要有明确的视觉反馈</li>
+                            <li>数据加载过程需要显示loading状态</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">错误处理规范</h3>
+                        <div class="highlight-box">
+                            <div class="highlight-title">友好提示信息</div>
+                            <ul class="tech-list">
+                                <li>历史数据不可用：显示"暂无该时期的历史数据"</li>
+                                <li>网络异常：显示"数据加载失败，请稍后重试"</li>
+                                <li>数据量超限：显示"数据范围过大，请缩小查询范围"</li>
+                                <li>服务异常：显示"服务暂时不可用，请联系管理员"</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">6. 边界条件和异常处理 <span class="status-badge status-required">待完善</span></h2>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">数据缺失处理</h3>
+                        <ul class="tech-list">
+                            <li>部分历史数据缺失时，在图表中显示断点</li>
+                            <li>完全无历史数据时，禁用对应的对比选项</li>
+                            <li>数据质量问题时，显示数据质量警告</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">网络异常降级策略</h3>
+                        <ul class="tech-list">
+                            <li>使用本地缓存数据作为备选方案</li>
+                            <li>提供重试机制，最多重试3次</li>
+                            <li>降级到只显示当前数据模式</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">大数据量性能保障</h3>
+                        <div class="warning-box">
+                            <div class="warning-title">性能监控指标</div>
+                            <ul class="tech-list">
+                                <li>图表渲染时间不超过2秒</li>
+                                <li>数据查询响应时间不超过5秒</li>
+                                <li>内存使用量不超过100MB</li>
+                                <li>支持最多同时显示8条数据线</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">7. 开发优先级和里程碑</h2>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">Phase 1: 核心功能 <span class="status-badge status-required">待开发</span></h3>
+                        <ul class="feature-list">
+                            <li>开发基础的历史同期对比功能</li>
+                            <li>实现5种对比模式</li>
+                            <li>实现图表和图例的动态更新</li>
+                            <li>构建基本的用户交互体验</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">Phase 2: 后端集成 <span class="status-badge status-required">待开发</span></h3>
+                        <ul class="feature-list">
+                            <li>开发历史数据查询API</li>
+                            <li>实现数据缓存机制</li>
+                            <li>实现性能限制条件的后端逻辑</li>
+                            <li>实现错误处理和异常情况处理</li>
+                        </ul>
+                    </div>
+
+                    <div class="subsection">
+                        <h3 class="subsection-title">Phase 3: 优化增强 <span class="status-badge status-required">待开发</span></h3>
+                        <ul class="feature-list">
+                            <li>实现性能监控和优化</li>
+                            <li>完善用户体验细节</li>
+                            <li>优化移动端适配</li>
+                            <li>添加可访问性支持</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">8. 验收标准</h2>
+
+                    <div class="highlight-box">
+                        <div class="highlight-title">功能验收清单</div>
+                        <ul class="feature-list">
+                            <li>需要确保所有5种对比模式功能正常</li>
+                            <li>需要确保图表渲染性能符合要求</li>
+                            <li>需要确保数据查询限制机制生效</li>
+                            <li>需要确保错误处理覆盖所有异常场景</li>
+                            <li>需要确保用户体验符合设计规范</li>
+                            <li>需要通过兼容性测试</li>
+                            <li>需要通过性能测试达标</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 图表相关JavaScript代码
+        let chart;
+        let selectedComparisonType = 'last-year';
+        let historicalDataCache = {};
+
+        // 生成历史数据
+        function generateHistoricalData(year, granularity) {
+            const cacheKey = `${year}-${granularity}`;
+            if (historicalDataCache[cacheKey]) {
+                return historicalDataCache[cacheKey];
+            }
+
+            let labels = [];
+            let accountData = [];
+            let deviceData = [];
+
+            const yearDiff = 2024 - year;
+            const growthFactor = Math.pow(0.92, yearDiff);
+            const seed = year * 1000;
+
+            // 生成月度数据
+            for (let month = 9; month <= 12; month++) {
+                labels.push(`${year}-${month.toString().padStart(2, '0')}`);
+            }
+            for (let month = 1; month <= 8; month++) {
+                labels.push(`${year + 1}-${month.toString().padStart(2, '0')}`);
+            }
+
+            const baseAccountData = [22.0, 22.5, 23.0, 23.5, 24.0, 24.2, 24.5, 24.8, 25.0, 25.3, 25.5, 25.8];
+            const baseDeviceData = [21.8, 22.3, 22.8, 23.3, 23.8, 24.0, 24.3, 24.6, 24.8, 25.1, 25.3, 25.6];
+
+            accountData = baseAccountData.map((value, index) => {
+                const random = Math.sin(seed + index) * 0.5;
+                return value * growthFactor + random;
+            });
+            deviceData = baseDeviceData.map((value, index) => {
+                const random = Math.sin(seed + index + 100) * 0.5;
+                return value * growthFactor + random;
+            });
+
+            const result = { labels, accountData, deviceData };
+            historicalDataCache[cacheKey] = result;
+            return result;
+        }
+
+        // 生成当前数据
+        function generateChartData() {
+            const labels = ['2024-09', '2024-10', '2024-11', '2024-12', '2025-01', '2025-02',
+                          '2025-03', '2025-04', '2025-05', '2025-06', '2025-07', '2025-08'];
+            const accountData = [22.0, 22.5, 23.0, 23.5, 24.0, 24.2, 24.5, 24.8, 25.0, 25.3, 25.5, 25.8];
+            const deviceData = [21.8, 22.3, 22.8, 23.3, 23.8, 24.0, 24.3, 24.6, 24.8, 25.1, 25.3, 25.6];
+
+            return { labels, accountData, deviceData };
+        }
+
+        // 添加历史数据集
+        function addHistoricalDatasets() {
+            const currentYear = 2024;
+
+            switch(selectedComparisonType) {
+                case 'last-year':
+                    addYearDatasets(currentYear - 1, '#fadb14', '#ffc069', [5, 5]);
+                    break;
+                case 'two-years-ago':
+                    addYearDatasets(currentYear - 2, '#8c8c8c', '#bfbfbf', [2, 2]);
+                    break;
+                case 'last-2-years':
+                    addYearDatasets(currentYear - 1, '#fadb14', '#ffc069', [5, 5]);
+                    addYearDatasets(currentYear - 2, '#8c8c8c', '#bfbfbf', [2, 2]);
+                    break;
+                case 'last-3-years':
+                    addYearDatasets(currentYear - 1, '#fadb14', '#ffc069', [5, 5]);
+                    addYearDatasets(currentYear - 2, '#8c8c8c', '#bfbfbf', [2, 2]);
+                    addYearDatasets(currentYear - 3, '#d9d9d9', '#f0f0f0', [1, 3]);
+                    break;
+            }
+        }
+
+        function addYearDatasets(year, accountColor, deviceColor, borderDash) {
+            const { accountData, deviceData } = generateHistoricalData(year, 'month');
+
+            chart.data.datasets.push({
+                label: `${year}年登录账号数`,
+                data: accountData.map(v => v * 1000000),
+                borderColor: accountColor,
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                borderDash: borderDash,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 4
+            });
+
+            chart.data.datasets.push({
+                label: `${year}年登录设备数`,
+                data: deviceData.map(v => v * 1000000),
+                borderColor: deviceColor,
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                borderDash: borderDash,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 4
+            });
+        }
+
+        // 更新图表数据
+        function updateChartData() {
+            const { labels, accountData, deviceData } = generateChartData();
+
+            if (chart) {
+                chart.data.datasets = [];
+
+                chart.data.datasets.push({
+                    label: '登录账号数',
+                    data: accountData.map(v => v * 1000000),
+                    borderColor: '#1890ff',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 4
+                });
+
+                chart.data.datasets.push({
+                    label: '登录设备数',
+                    data: deviceData.map(v => v * 1000000),
+                    borderColor: '#faad14',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 4
+                });
+
+                if (selectedComparisonType !== 'none') {
+                    addHistoricalDatasets();
+                }
+
+                chart.data.labels = labels;
+                chart.update();
+            }
+        }
+
+        // 更新图例显示
+        function updateLegendDisplay() {
+            const legendContainer = document.getElementById('chartLegend');
+            let legendHTML = `
+                <div class="legend-item">
+                    <span class="legend-line blue"></span>
+                    <span>登录账号数</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-line orange"></span>
+                    <span>登录设备数</span>
+                </div>
+            `;
+
+            if (selectedComparisonType !== 'none') {
+                const currentYear = 2024;
+
+                switch(selectedComparisonType) {
+                    case 'last-year':
+                        legendHTML += `
+                            <div class="legend-item">
+                                <span class="legend-line yellow-dashed"></span>
+                                <span>${currentYear - 1}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-orange-dashed"></span>
+                                <span>${currentYear - 1}年登录设备数</span>
+                            </div>
+                        `;
+                        break;
+                    case 'two-years-ago':
+                        legendHTML += `
+                            <div class="legend-item">
+                                <span class="legend-line gray-dotted"></span>
+                                <span>${currentYear - 2}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-gray-dotted"></span>
+                                <span>${currentYear - 2}年登录设备数</span>
+                            </div>
+                        `;
+                        break;
+                    case 'last-2-years':
+                        legendHTML += `
+                            <div class="legend-item">
+                                <span class="legend-line yellow-dashed"></span>
+                                <span>${currentYear - 1}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-orange-dashed"></span>
+                                <span>${currentYear - 1}年登录设备数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line gray-dotted"></span>
+                                <span>${currentYear - 2}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-gray-dotted"></span>
+                                <span>${currentYear - 2}年登录设备数</span>
+                            </div>
+                        `;
+                        break;
+                    case 'last-3-years':
+                        legendHTML += `
+                            <div class="legend-item">
+                                <span class="legend-line yellow-dashed"></span>
+                                <span>${currentYear - 1}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-orange-dashed"></span>
+                                <span>${currentYear - 1}年登录设备数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line gray-dotted"></span>
+                                <span>${currentYear - 2}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line light-gray-dotted"></span>
+                                <span>${currentYear - 2}年登录设备数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line" style="background: #d9d9d9;"></span>
+                                <span>${currentYear - 3}年登录账号数</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-line" style="background: #f0f0f0;"></span>
+                                <span>${currentYear - 3}年登录设备数</span>
+                            </div>
+                        `;
+                        break;
+                }
+            }
+
+            legendContainer.innerHTML = legendHTML;
+        }
+
+        // 初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('userChart').getContext('2d');
+            const initialData = generateChartData();
+
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: initialData.labels,
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                title: function(context) {
+                                    return context[0].label;
+                                },
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    const value = context.raw / 1000000;
+                                    label += value.toFixed(1) + 'M';
+
+                                    if (selectedComparisonType !== 'none' && !label.includes('年')) {
+                                        const currentDataIndex = context.dataIndex;
+                                        const currentValue = context.raw;
+
+                                        const historicalDataset = chart.data.datasets.find(dataset =>
+                                            dataset.label.includes('年') &&
+                                            dataset.label.includes(context.dataset.label.includes('账号') ? '账号' : '设备')
+                                        );
+
+                                        if (historicalDataset && historicalDataset.data[currentDataIndex]) {
+                                            const historicalValue = historicalDataset.data[currentDataIndex];
+                                            const changePercent = ((currentValue - historicalValue) / historicalValue * 100).toFixed(1);
+                                            const changeSign = changePercent >= 0 ? '+' : '';
+                                            label += ` (${changeSign}${changePercent}% vs 去年同期)`;
+                                        }
+                                    }
+
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        },
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: '#f0f0f0'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 10
+                                },
+                                callback: function(value) {
+                                    return (value / 1000000).toFixed(0) + 'M';
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                }
+            });
+
+            // 初始化图表数据和图例
+            updateChartData();
+            updateLegendDisplay();
+
+            // 对比年份选择器事件处理
+            const comparisonTrigger = document.getElementById('comparisonTrigger');
+            const comparisonMenu = document.getElementById('comparisonMenu');
+            const selectedComparisonSpan = document.getElementById('selectedComparison');
+
+            comparisonTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+
+                const isOpen = comparisonMenu.classList.contains('show');
+                if (isOpen) {
+                    closeComparisonMenu();
+                } else {
+                    openComparisonMenu();
+                }
+            });
+
+            function openComparisonMenu() {
+                comparisonMenu.classList.add('show');
+                comparisonTrigger.classList.add('active');
+            }
+
+            function closeComparisonMenu() {
+                comparisonMenu.classList.remove('show');
+                comparisonTrigger.classList.remove('active');
+            }
+
+            // 处理对比选项选择
+            const comparisonOptions = document.querySelectorAll('.comparison-option');
+            comparisonOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.stopPropagation();
+
+                    comparisonOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+
+                    selectedComparisonType = this.dataset.value;
+                    selectedComparisonSpan.textContent = this.textContent;
+
+                    updateChartData();
+                    updateLegendDisplay();
+
+                    closeComparisonMenu();
+                });
+            });
+
+            // 点击外部关闭菜单
+            document.addEventListener('click', function(e) {
+                if (!comparisonTrigger.contains(e.target) && !comparisonMenu.contains(e.target)) {
+                    closeComparisonMenu();
+                }
+            });
+
+            // Tab切换功能
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // 粒度选择器功能
+            const granularityTrigger = document.getElementById('granularityTrigger');
+            const granularityMenu = document.getElementById('granularityMenu');
+            const selectedGranularitySpan = document.getElementById('selectedGranularity');
+
+            granularityTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+
+                const isOpen = granularityMenu.classList.contains('show');
+                if (isOpen) {
+                    closeGranularityMenu();
+                } else {
+                    openGranularityMenu();
+                }
+            });
+
+            function openGranularityMenu() {
+                granularityMenu.classList.add('show');
+                granularityTrigger.classList.add('active');
+            }
+
+            function closeGranularityMenu() {
+                granularityMenu.classList.remove('show');
+                granularityTrigger.classList.remove('active');
+            }
+
+            // 处理粒度选项选择
+            const granularityOptions = document.querySelectorAll('.granularity-option');
+            granularityOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    e.stopPropagation();
+
+                    granularityOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+
+                    selectedGranularitySpan.textContent = this.textContent;
+
+                    // 这里可以添加粒度切换的逻辑
+                    console.log('粒度切换到:', this.dataset.value);
+
+                    closeGranularityMenu();
+                });
+            });
+
+            // 日期选择器功能
+            const datePicker = document.getElementById('datePicker');
+            datePicker.addEventListener('click', function() {
+                alert('日期选择器功能演示\n当前选择：2024年09月 - 2025年08月');
+            });
+
+            // 功能按钮事件处理
+            const actionButtons = document.querySelectorAll('.action-btn');
+            actionButtons.forEach((btn, index) => {
+                btn.addEventListener('click', function() {
+                    const actions = ['表格视图', '复制数据', '下载图表', '收藏图表'];
+                    alert(`${actions[index]}功能演示`);
+                });
+            });
+
+            // 筛选按钮功能
+            const filterBtn = document.querySelector('.control-btn');
+            filterBtn.addEventListener('click', function() {
+                alert('筛选功能演示');
+            });
+
+            // 点击外部关闭所有菜单
+            document.addEventListener('click', function(e) {
+                if (!comparisonTrigger.contains(e.target) && !comparisonMenu.contains(e.target)) {
+                    closeComparisonMenu();
+                }
+                if (!granularityTrigger.contains(e.target) && !granularityMenu.contains(e.target)) {
+                    closeGranularityMenu();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
