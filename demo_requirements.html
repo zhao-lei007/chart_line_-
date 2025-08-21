@@ -776,8 +776,6 @@
                         <h3 class="subsection-title">用户场景</h3>
                         <ul class="feature-list">
                             <li>业务分析师需要对比今年与去年同期的用户增长情况</li>
-                            <li>产品经理希望了解功能上线后的长期效果对比</li>
-                            <li>运营人员需要分析营销活动的年度对比效果</li>
                             <li>管理层要求查看多年度的业务发展趋势对比</li>
                         </ul>
                     </div>
@@ -818,31 +816,31 @@
                                     <tr>
                                         <td>去年同期</td>
                                         <td>需要显示去年同期的数据对比</td>
-                                        <td>4条（当前2条+去年2条）</td>
+                                        <td>每个指标两条，今年 1，去年 1</td>
                                         <td><span class="status-badge status-required">待开发</span></td>
                                     </tr>
                                     <tr>
                                         <td>前年同期</td>
                                         <td>需要显示前年同期的数据对比</td>
-                                        <td>4条（当前2条+前年2条）</td>
+                                        <td>每个指标两条，今年 1，去年 1</td>
                                         <td><span class="status-badge status-required">待开发</span></td>
                                     </tr>
                                     <tr>
                                         <td>近2年对比</td>
                                         <td>需要同时显示去年和前年的数据</td>
-                                        <td>6条（当前2条+去年2条+前年2条）</td>
+                                        <td>每个指标三条，今年 1，去年 1，前年 1</td>
                                         <td><span class="status-badge status-required">待开发</span></td>
                                     </tr>
                                     <tr>
                                         <td>近3年对比</td>
                                         <td>需要显示近3年的历史数据对比</td>
-                                        <td>8条（当前2条+3年历史6条）</td>
+                                        <td>每个指标4条，今年，去年，前年，大前年 1</td>
                                         <td><span class="status-badge status-required">待开发</span></td>
                                     </tr>
                                     <tr>
                                         <td>不显示同期数据</td>
                                         <td>需要支持只显示当前年份数据</td>
-                                        <td>2条（仅当前年份）</td>
+                                        <td>仅当前年份</td>
                                         <td><span class="status-badge status-required">待开发</span></td>
                                     </tr>
                                 </tbody>
@@ -871,9 +869,8 @@
                     <div class="subsection">
                         <h3 class="subsection-title">数据量控制</h3>
                         <ul class="tech-list">
-                            <li>同时显示的对比线数量不超过6条（当前年份2条+历史年份最多4条）</li>
+                            <li>同时显示的对比线数量不超过6条（当前年份1条+历史年份最多3条）</li>
                             <li>单次查询的数据点不超过144个（12期×12个月）</li>
-                            <li>历史数据缓存时间为30分钟，减少重复查询</li>
                             <li>超过限制时显示友好提示，建议用户缩小时间范围</li>
                         </ul>
                     </div>
@@ -902,7 +899,6 @@ if (queryPeriods > 12) {
                             <li>需要支持不同线条样式：实线、虚线、点线</li>
                             <li>需要实现动态图例更新和工具提示增强</li>
                             <li>需要提供响应式布局，适配不同屏幕尺寸</li>
-                            <li>需要使用localStorage实现客户端数据缓存</li>
                         </ul>
 
                         <div class="code-block">
@@ -1057,65 +1053,14 @@ GET /api/historical-data?
                         <div class="warning-box">
                             <div class="warning-title">性能监控指标</div>
                             <ul class="tech-list">
-                                <li>图表渲染时间不超过2秒</li>
+                                <li>图表渲染时间不超过10秒</li>
                                 <li>数据查询响应时间不超过5秒</li>
-                                <li>内存使用量不超过100MB</li>
-                                <li>支持最多同时显示8条数据线</li>
                             </ul>
                         </div>
                     </div>
                 </div>
 
-                <div class="section">
-                    <h2 class="section-title">7. 开发优先级和里程碑</h2>
 
-                    <div class="subsection">
-                        <h3 class="subsection-title">Phase 1: 核心功能 <span class="status-badge status-required">待开发</span></h3>
-                        <ul class="feature-list">
-                            <li>开发基础的历史同期对比功能</li>
-                            <li>实现5种对比模式</li>
-                            <li>实现图表和图例的动态更新</li>
-                            <li>构建基本的用户交互体验</li>
-                        </ul>
-                    </div>
-
-                    <div class="subsection">
-                        <h3 class="subsection-title">Phase 2: 后端集成 <span class="status-badge status-required">待开发</span></h3>
-                        <ul class="feature-list">
-                            <li>开发历史数据查询API</li>
-                            <li>实现数据缓存机制</li>
-                            <li>实现性能限制条件的后端逻辑</li>
-                            <li>实现错误处理和异常情况处理</li>
-                        </ul>
-                    </div>
-
-                    <div class="subsection">
-                        <h3 class="subsection-title">Phase 3: 优化增强 <span class="status-badge status-required">待开发</span></h3>
-                        <ul class="feature-list">
-                            <li>实现性能监控和优化</li>
-                            <li>完善用户体验细节</li>
-                            <li>优化移动端适配</li>
-                            <li>添加可访问性支持</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="section">
-                    <h2 class="section-title">8. 验收标准</h2>
-
-                    <div class="highlight-box">
-                        <div class="highlight-title">功能验收清单</div>
-                        <ul class="feature-list">
-                            <li>需要确保所有5种对比模式功能正常</li>
-                            <li>需要确保图表渲染性能符合要求</li>
-                            <li>需要确保数据查询限制机制生效</li>
-                            <li>需要确保错误处理覆盖所有异常场景</li>
-                            <li>需要确保用户体验符合设计规范</li>
-                            <li>需要通过兼容性测试</li>
-                            <li>需要通过性能测试达标</li>
-                        </ul>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
